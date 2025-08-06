@@ -1,40 +1,55 @@
-Below are the steps to get your plugin running. You can also find instructions at:
+# Component Version Plugin
 
-  https://www.figma.com/plugin-docs/plugin-quickstart-guide/
+Простой Figma плагин для управления версиями компонентов в формате semver.
 
-This plugin template uses Typescript and NPM, two standard tools in creating JavaScript applications.
+## Возможности
 
-First, download Node.js which comes with NPM. This will allow you to install TypeScript and other
-libraries. You can find the download link here:
+- Установка и редактирование версий для Component Set
+- Валидация формата semver (например: 1.0.0, 2.1.3-beta.1)
+- Сохранение версии в shared plugin data компонента
+- Доступ к версии через REST API Figma (поле componentVersion)
+- Простой и интуитивный интерфейс
 
-  https://nodejs.org/en/download/
+## Использование
 
-Next, install TypeScript using the command:
+1. Выберите Component Set в Figma
+2. Запустите плагин
+3. Введите версию в формате semver
+4. Нажмите "Установить версию"
 
-  npm install -g typescript
+Версия будет сохранена в shared plugin data и будет доступна через REST API.
 
-Finally, in the directory of your plugin, get the latest type definitions for the plugin API by running:
+## Разработка
 
-  npm install --save-dev @figma/plugin-typings
+Для компиляции TypeScript в JavaScript:
 
-If you are familiar with JavaScript, TypeScript will look very familiar. In fact, valid JavaScript code
-is already valid Typescript code.
+```bash
+npm run build
+```
 
-TypeScript adds type annotations to variables. This allows code editors such as Visual Studio Code
-to provide information about the Figma API while you are writing code, as well as help catch bugs
-you previously didn't notice.
+Для непрерывной компиляции во время разработки:
 
-For more information, visit https://www.typescriptlang.org/
+```bash
+npm run watch
+```
 
-Using TypeScript requires a compiler to convert TypeScript (code.ts) into JavaScript (code.js)
-for the browser to run.
+## Установка в Figma
 
-We recommend writing TypeScript code using Visual Studio code:
+1. Откройте Figma Desktop
+2. Перейдите в Plugins > Development > New Plugin
+3. Выберите "Link existing plugin"
+4. Укажите путь к файлу `manifest.json` из этой директории
 
-1. Download Visual Studio Code if you haven't already: https://code.visualstudio.com/.
-2. Open this directory in Visual Studio Code.
-3. Compile TypeScript to JavaScript: Run the "Terminal > Run Build Task..." menu item,
-    then select "npm: watch". You will have to do this again every time
-    you reopen Visual Studio Code.
+## Структура проекта
 
-That's it! Visual Studio Code will regenerate the JavaScript file every time you save.
+- `code.ts` - основной код плагина (TypeScript)
+- `code.js` - скомпилированный JavaScript код
+- `ui.html` - интерфейс плагина
+- `manifest.json` - манифест плагина
+- `package.json` - зависимости и скрипты
+
+## API
+
+Версия сохраняется в shared plugin data с ключом `componentVersion` и будет доступна:
+- В REST API Figma в поле `componentVersion` для компонента и его инстансов
+- Через `getSharedPluginData('componentVersion', 'componentVersion')` в других плагинах
