@@ -4,53 +4,56 @@
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      padding: 16px;
-      margin: 0;
-      background: #ffffff;
-      font-size: 13px;
+      margin: 16px;
+      padding: 0;
+      background: white;
     }
     
-    .container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    h2 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
     }
     
     .component-info {
-      color: #666;
+      margin-bottom: 16px;
+      padding: 8px;
+      background: #f5f5f5;
+      border-radius: 4px;
       font-size: 12px;
-      margin-bottom: 8px;
+      color: #666;
     }
     
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .form-group {
+      margin-bottom: 16px;
     }
     
     label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
       font-weight: 500;
       color: #333;
     }
     
     input[type="text"] {
+      width: 100%;
       padding: 8px;
       border: 1px solid #ddd;
       border-radius: 4px;
-      font-size: 13px;
-      font-family: monospace;
+      font-size: 14px;
+      box-sizing: border-box;
     }
     
     input[type="text"]:focus {
       outline: none;
       border-color: #0066cc;
-      box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
     }
     
-    .buttons {
+    .button-group {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
     }
     
     button {
@@ -58,9 +61,9 @@
       padding: 8px 16px;
       border: none;
       border-radius: 4px;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      transition: background-color 0.2s;
     }
     
     .primary {
@@ -70,11 +73,6 @@
     
     .primary:hover {
       background: #0052a3;
-    }
-    
-    .primary:disabled {
-      background: #ccc;
-      cursor: not-allowed;
     }
     
     .secondary {
@@ -87,83 +85,66 @@
     }
     
     .message {
+      margin-top: 12px;
       padding: 8px;
       border-radius: 4px;
       font-size: 12px;
-      margin-top: 8px;
       display: none;
     }
     
-    .error {
-      background: #ffeaea;
-      color: #d73a49;
-      border: 1px solid #f1b2b2;
+    .message.error {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
     }
     
-    .success {
-      background: #e6ffed;
-      color: #28a745;
-      border: 1px solid #b1dfbb;
+    .message.success {
+      background: #e8f5e8;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
     }
     
-    .help-text {
+    .hint {
       font-size: 11px;
-      color: #666;
+      color: #888;
       margin-top: 4px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div id="componentInfo" class="component-info"></div>
-    
-    <div class="input-group">
-      <label for="version">Версия компонента:</label>
-      <input type="text" id="version" placeholder="1.0.0">
-      <div class="help-text">Формат semver (например: 1.0.0, 2.1.3-beta.1)</div>
-    </div>
-    
-    <div class="buttons">
-      <button id="setVersion" class="primary">Установить версию</button>
-      <button id="cancel" class="secondary">Отмена</button>
-    </div>
-    
-    <div id="message" class="message"></div>
+  <h2>Версия компонента</h2>
+  
+  <div id="component-info" class="component-info" style="display: none;">
+    Компонент: <span id="component-name"></span>
   </div>
+  
+  <div class="form-group">
+    <label for="version">Версия (semver):</label>
+    <input type="text" id="version" placeholder="1.0.0" />
+    <div class="hint">Формат: major.minor.patch (например: 1.0.0, 2.1.3)</div>
+  </div>
+  
+  <div class="button-group">
+    <button id="save" class="primary">Сохранить</button>
+    <button id="cancel" class="secondary">Отмена</button>
+  </div>
+  
+  <div id="message" class="message"></div>
 
   <script>
-    let currentComponentName = '';
-    
-    function showMessage(text, type = 'error') {
-      const messageEl = document.getElementById('message');
-      messageEl.textContent = text;
-      messageEl.className = `message ${type}`;
-      messageEl.style.display = 'block';
-      
-      if (type === 'success') {
-        setTimeout(() => {
-          messageEl.style.display = 'none';
-        }, 3000);
-      }
-    }
-    
-    function hideMessage() {
-      document.getElementById('message').style.display = 'none';
-    }
+    let componentName = '';
     
     // Обработка сообщений от основного кода плагина
     window.onmessage = (event) => {
       const msg = event.data.pluginMessage;
       
       if (msg.type === 'init') {
-        currentComponentName = msg.componentName;
-        document.getElementById('componentInfo').textContent = 
-          `Компонент: ${msg.componentName}`;
+        componentName = msg.componentName;
+        document.getElementById('component-name').textContent = componentName;
+        document.getElementById('component-info').style.display = 'block';
         
         if (msg.currentVersion) {
           document.getElementById('version').value = msg.currentVersion;
-          document.getElementById('componentInfo').textContent += 
-            ` (текущая версия: ${msg.currentVersion})`;
         }
       }
       
@@ -173,16 +154,34 @@
       
       if (msg.type === 'success') {
         showMessage(msg.message, 'success');
+        // Закрываем плагин через 1.5 секунды после успешного сохранения
+        setTimeout(() => {
+          parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+        }, 1500);
       }
     };
     
-    // Обработчики кнопок
-    document.getElementById('setVersion').onclick = () => {
-      hideMessage();
+    // Показать сообщение
+    function showMessage(text, type) {
+      const messageEl = document.getElementById('message');
+      messageEl.textContent = text;
+      messageEl.className = `message ${type}`;
+      messageEl.style.display = 'block';
+      
+      // Скрыть сообщение через 3 секунды для ошибок
+      if (type === 'error') {
+        setTimeout(() => {
+          messageEl.style.display = 'none';
+        }, 3000);
+      }
+    }
+    
+    // Сохранить версию
+    document.getElementById('save').onclick = () => {
       const version = document.getElementById('version').value.trim();
       
       if (!version) {
-        showMessage('Пожалуйста, введите версию', 'error');
+        showMessage('Введите версию', 'error');
         return;
       }
       
@@ -194,20 +193,22 @@
       }, '*');
     };
     
+    // Отмена
     document.getElementById('cancel').onclick = () => {
-      parent.postMessage({ 
-        pluginMessage: { 
-          type: 'cancel' 
-        } 
-      }, '*');
+      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
     };
     
-    // Обработка Enter в поле ввода
+    // Обработка Enter
     document.getElementById('version').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
-        document.getElementById('setVersion').click();
+        document.getElementById('save').click();
       }
     });
+    
+    // Фокус на поле ввода
+    setTimeout(() => {
+      document.getElementById('version').focus();
+    }, 100);
   </script>
 </body>
 </html>
