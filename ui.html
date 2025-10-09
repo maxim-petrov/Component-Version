@@ -158,11 +158,14 @@
 </head>
 <body>
   <h2>Версия компонента</h2>
-  
+
   <div id="component-info" class="component-info" style="display: none;">
-    Компонент: <span id="component-name"></span>
+    <div><strong>Figma:</strong> <span id="component-name"></span></div>
+    <div id="web-component-info" style="display: none; margin-top: 4px;">
+      <strong>Web Component:</strong> <span id="web-component"></span>
+    </div>
   </div>
-  
+
   <div class="form-group">
     <label>Версия (semver):</label>
     <div class="version-inputs">
@@ -193,27 +196,35 @@
 
   <script>
     let componentName = '';
+    let webComponent = null;
     const versionFields = ['major', 'minor', 'patch'];
     let currentFieldIndex = 0;
-    
+
     // Обработка сообщений от основного кода плагина
     window.onmessage = (event) => {
       const msg = event.data.pluginMessage;
-      
+
       if (msg.type === 'init') {
         componentName = msg.componentName;
+        webComponent = msg.webComponent;
+
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';
-        
-        if (msg.currentVersion) {
-          parseVersion(msg.currentVersion);
+
+        if (webComponent) {
+          document.getElementById('web-component').textContent = webComponent;
+          document.getElementById('web-component-info').style.display = 'block';
+        }
+
+        if (msg.figmaComponentVersion) {
+          parseVersion(msg.figmaComponentVersion);
         }
       }
-      
+
       if (msg.type === 'error') {
         showMessage(msg.message, 'error');
       }
-      
+
       if (msg.type === 'success') {
         showMessage(msg.message, 'success');
         // Закрываем плагин через 1.5 секунды после успешного сохранения
@@ -331,12 +342,13 @@
     // Сохранить версию
     document.getElementById('save').onclick = () => {
       const version = getCurrentVersion();
-      
-      parent.postMessage({ 
-        pluginMessage: { 
-          type: 'set-version', 
-          version: version 
-        } 
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'set-version',
+          version: version,
+          webComponent: webComponent
+        }
       }, '*');
     };
     
