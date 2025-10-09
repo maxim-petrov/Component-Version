@@ -621,10 +621,8 @@
             hour: '2-digit',
             minute: '2-digit'
           });
-          metaDiv.textContent = formattedDate;
-          if (entry.author) {
-            metaDiv.textContent += ` • ${entry.author}`;
-          }
+          const authorText = entry.author || 'Unknown User';
+          metaDiv.textContent = `${formattedDate} • ${authorText}`;
           item.appendChild(metaDiv);
 
           if (entry.description) {

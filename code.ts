@@ -417,8 +417,8 @@ function isValidSemver(version: string): boolean {
 interface ChangeLogEntry {
   version: string;
   timestamp: string;
+  author: string;
   description?: string;
-  author?: string;
 }
 
 // Получить данные компонента из shared plugin data
@@ -452,46 +452,63 @@ function setComponentData(
   figmaComponentVersion: string,
   description?: string
 ): void {
-  // Удаляем старое поле 'version' если оно есть
-  const oldVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'version');
-  if (oldVersion) {
-    componentSet.setSharedPluginData(PLUGIN_ID, 'version', '');
-  }
-
-  // Получаем текущую историю изменений
-  const componentData = getComponentData(componentSet);
-  const changeLog = componentData.changeLog;
-
-  // Создаём новую запись в истории изменений
-  const timestamp = new Date().toISOString();
-  const newEntry: ChangeLogEntry = {
-    version: figmaComponentVersion,
-    timestamp: timestamp,
-  };
-
-  if (description) {
-    newEntry.description = description;
-  }
-
-  // Пытаемся получить автора из Figma API (если доступно)
   try {
-    const currentUser = figma.currentUser;
-    if (currentUser) {
-      newEntry.author = currentUser.name;
+    // Удаляем старое поле 'version' если оно есть
+    const oldVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'version');
+    if (oldVersion) {
+      componentSet.setSharedPluginData(PLUGIN_ID, 'version', '');
     }
-  } catch (e) {
-    // Если не удалось получить пользователя, продолжаем без автора
+
+    // Получаем текущую историю изменений
+    const componentData = getComponentData(componentSet);
+    const changeLog = componentData.changeLog;
+
+    // Получаем автора из Figma API
+    const currentUser = figma.currentUser;
+    let authorName: string;
+    try {
+      if (currentUser && currentUser.name) {
+        authorName = currentUser.name;
+      } else if (currentUser && currentUser.id) {
+        // Если имя недоступно, используем ID
+        const userId = String(currentUser.id);
+        authorName = `User ${userId.substring(0, Math.min(8, userId.length))}`;
+      } else {
+        // Если пользователь недоступен, используем общее обозначение
+        authorName = 'Unknown User';
+      }
+    } catch (e) {
+      console.error('Error getting current user:', e);
+      authorName = 'Unknown User';
+    }
+
+    // Создаём новую запись в истории изменений
+    const timestamp = new Date().toISOString();
+    const newEntry: ChangeLogEntry = {
+      version: figmaComponentVersion,
+      timestamp: timestamp,
+      author: authorName,
+    };
+
+    if (description) {
+      newEntry.description = description;
+    }
+
+    // Добавляем новую запись в начало истории
+    changeLog.unshift(newEntry);
+
+    // Сохраняем данные
+    componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', figmaComponentVersion);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'last_modified', timestamp);
+
+    const changeLogStr = JSON.stringify(changeLog);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'change_log', changeLogStr);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'description', description || '');
+  } catch (error) {
+    console.error('Error in setComponentData:', error);
+    throw error;
   }
-
-  // Добавляем новую запись в начало истории
-  changeLog.unshift(newEntry);
-
-  // Сохраняем данные
-  componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
-  componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', figmaComponentVersion);
-  componentSet.setSharedPluginData(PLUGIN_ID, 'last_modified', timestamp);
-  componentSet.setSharedPluginData(PLUGIN_ID, 'change_log', JSON.stringify(changeLog));
-  componentSet.setSharedPluginData(PLUGIN_ID, 'description', description || '');
 }
 
 // Обновить описание компонента с версией
@@ -585,16 +602,22 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
       // Обновляем описание
       updateComponentDescription(componentSet, msg.version);
 
-      figma.notify(`Версия ${msg.version} установлена для компонента "${componentSet.name}" (${webComponent})`);
+      // Получаем автора для уведомления
+      const currentUser = figma.currentUser;
+      const authorInfo = currentUser?.name ? ` (автор: ${currentUser.name})` : '';
+
+      figma.notify(`Версия ${msg.version} установлена для компонента "${componentSet.name}" (${webComponent})${authorInfo}`);
       figma.ui.postMessage({
         type: 'success',
         message: `Версия ${msg.version} успешно установлена`
       });
 
     } catch (error) {
+      console.error('Error saving version:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Неизвестная ошибка';
       figma.ui.postMessage({
         type: 'error',
-        message: 'Ошибка при сохранении версии'
+        message: `Ошибка при сохранении версии: ${errorMessage}`
       });
     }
   }

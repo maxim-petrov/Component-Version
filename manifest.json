@@ -5,9 +5,12 @@
   "main": "code.js",
   "capabilities": [],
   "enableProposedApi": false,
-  "documentAccess": "dynamic-page",
   "editorType": [
     "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "permissions": [
+    "currentuser"
   ],
   "ui": "ui.html",
   "networkAccess": {
