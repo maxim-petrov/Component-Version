@@ -959,6 +959,16 @@
       }
     };
 
+    // Close modal on ESC key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('history-modal');
+        if (modal.classList.contains('show')) {
+          modal.classList.remove('show');
+        }
+      }
+    });
+
     // Фокус на первое поле
     setTimeout(() => {
       focusField(0);
