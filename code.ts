@@ -544,6 +544,38 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
     }
   }
 
+  if (msg.type === 'clear-version') {
+    const componentSet = checkSelection();
+    if (!componentSet) return;
+
+    try {
+      // Очищаем shared plugin data
+      componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', '');
+
+      // Удаляем старое поле 'version' если оно есть
+      const oldVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'version');
+      if (oldVersion) {
+        componentSet.setSharedPluginData(PLUGIN_ID, 'version', '');
+      }
+
+      // Удаляем версию из описания
+      const currentDescription = componentSet.description || '';
+      const versionPattern = /\s*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
+      const descriptionWithoutVersion = currentDescription.replace(versionPattern, '').trim();
+      componentSet.description = descriptionWithoutVersion;
+
+      figma.notify(`Данные версии очищены для компонента "${componentSet.name}"`);
+      figma.closePlugin();
+
+    } catch (error) {
+      figma.ui.postMessage({
+        type: 'error',
+        message: 'Ошибка при очистке данных версии'
+      });
+    }
+  }
+
   if (msg.type === 'cancel') {
     figma.closePlugin();
   }

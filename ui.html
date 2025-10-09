@@ -15,6 +15,70 @@
       font-weight: 600;
       color: #333;
     }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .menu-button {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #666;
+      border-radius: 4px;
+      flex: none;
+    }
+
+    .menu-button:hover {
+      background: #f0f0f0;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 100%;
+      margin-top: 4px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      min-width: 120px;
+      z-index: 1000;
+      display: none;
+    }
+
+    .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #333;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .dropdown-item:hover {
+      background: #f5f5f5;
+    }
+
+    .dropdown-item:first-child {
+      border-radius: 4px 4px 0 0;
+    }
+
+    .dropdown-item:last-child {
+      border-radius: 0 0 4px 4px;
+    }
     
     .component-info {
       margin-bottom: 16px;
@@ -157,7 +221,15 @@
   </style>
 </head>
 <body>
-  <h2>Версия компонента</h2>
+  <div class="header">
+    <h2>Версия компонента</h2>
+    <div class="menu-button" id="menu-button">
+      ⋯
+      <div class="dropdown-menu" id="dropdown-menu">
+        <button class="dropdown-item" id="clear-action">Clear</button>
+      </div>
+    </div>
+  </div>
 
   <div id="component-info" class="component-info" style="display: none;">
     <div><strong>Figma:</strong> <span id="component-name"></span></div>
@@ -356,7 +428,27 @@
     document.getElementById('cancel').onclick = () => {
       parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
     };
-    
+
+    // Меню
+    const menuButton = document.getElementById('menu-button');
+    const dropdownMenu = document.getElementById('dropdown-menu');
+
+    menuButton.onclick = (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('show');
+    };
+
+    // Закрыть меню при клике вне его
+    document.addEventListener('click', () => {
+      dropdownMenu.classList.remove('show');
+    });
+
+    // Clear action
+    document.getElementById('clear-action').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'clear-version' } }, '*');
+      dropdownMenu.classList.remove('show');
+    };
+
     // Фокус на первое поле
     setTimeout(() => {
       focusField(0);
