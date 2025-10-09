@@ -580,8 +580,37 @@
         warningDiv.textContent = `⚠️ Внимание: новая версия (${newVersion}) ниже текущей (${currentVersion})`;
         warningDiv.classList.add('show');
       } else {
-        // Версия увеличилась
+        // Версия увеличилась - проверяем на большой скачок
         saveButton.disabled = false;
+        checkVersionIncrement(currentVersion, newVersion);
+      }
+    }
+
+    // Проверка на большой скачок от текущей версии
+    function checkVersionIncrement(oldVersion, newVersion) {
+      const warningDiv = document.getElementById('version-warning');
+
+      const oldParts = oldVersion.split('.').map(n => parseInt(n, 10));
+      const newParts = newVersion.split('.').map(n => parseInt(n, 10));
+
+      const majorDiff = newParts[0] - oldParts[0];
+      const minorDiff = newParts[1] - oldParts[1];
+      const patchDiff = newParts[2] - oldParts[2];
+
+      let warning = null;
+
+      if (majorDiff > 1) {
+        warning = `⚠️ Внимание: Major увеличен более чем на 1 (${oldParts[0]} → ${newParts[0]})`;
+      } else if (majorDiff === 0 && minorDiff > 1) {
+        warning = `⚠️ Внимание: Minor увеличен более чем на 1 (${oldParts[1]} → ${newParts[1]})`;
+      } else if (majorDiff === 0 && minorDiff === 0 && patchDiff > 1) {
+        warning = `⚠️ Внимание: Patch увеличен более чем на 1 (${oldParts[2]} → ${newParts[2]})`;
+      }
+
+      if (warning) {
+        warningDiv.textContent = warning;
+        warningDiv.classList.add('show');
+      } else {
         warningDiv.classList.remove('show');
       }
     }
@@ -625,27 +654,6 @@
         } else if (fieldId === 'minor') {
           document.getElementById('patch').value = '0';
         }
-      }
-
-      // Проверяем на большой скачок
-      checkLargeIncrement(fieldId, currentValue, newValue);
-    }
-
-    // Проверка на большой скачок версии
-    function checkLargeIncrement(fieldId, oldValue, newValue) {
-      const warningDiv = document.getElementById('version-warning');
-
-      if (newValue - oldValue > 1) {
-        const fieldNames = { major: 'Major', minor: 'Minor', patch: 'Patch' };
-        warningDiv.textContent = `⚠️ Внимание: ${fieldNames[fieldId]} увеличен более чем на 1 (${oldValue} → ${newValue})`;
-        warningDiv.classList.add('show');
-
-        // Скрываем предупреждение через 4 секунды
-        setTimeout(() => {
-          if (warningDiv.textContent.includes('увеличен более чем на 1')) {
-            warningDiv.classList.remove('show');
-          }
-        }, 4000);
       }
     }
     
@@ -724,9 +732,6 @@
           } else if (fieldId === 'minor') {
             document.getElementById('patch').value = '0';
           }
-
-          // Проверяем на большой скачок
-          checkLargeIncrement(fieldId, previousValue, newValue);
         }
 
         validateVersion();
