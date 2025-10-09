@@ -486,31 +486,36 @@ function checkSelection(): ComponentSetNode | ComponentNode | null {
 // Показываем UI
 figma.showUI(__html__, { width: 320, height: 520 });
 
-// Инициализация
-const component = checkSelection();
-if (component) {
-  const componentData = getComponentData(component);
-  const mapping = findWebComponent(component.name);
+// Функция для отправки данных в UI
+function sendComponentDataToUI() {
+  const component = checkSelection();
+  if (component) {
+    const componentData = getComponentData(component);
+    const mapping = findWebComponent(component.name);
 
-  // Проверяем имя текущего пользователя для показа Clear action
-  const currentUser = figma.currentUser;
-  const canClear = currentUser?.name === 'Maxim Petrov';
+    // Проверяем имя текущего пользователя для показа Clear action
+    const currentUser = figma.currentUser;
+    const canClear = currentUser?.name === 'Maxim Petrov';
 
-  figma.ui.postMessage({
-    type: 'init',
-    componentName: component.name,
-    webComponent: componentData.webComponent || mapping?.webComponent || null,
-    figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null,
-    currentDescription: componentData.currentDescription || '',
-    hasChangeLog: componentData.changeLog.length > 0,
-    canClear: canClear
-  });
-} else {
-  figma.ui.postMessage({
-    type: 'error',
-    message: 'Не выбран компонент или компонент сет'
-  });
+    figma.ui.postMessage({
+      type: 'init',
+      componentName: component.name,
+      webComponent: componentData.webComponent || mapping?.webComponent || null,
+      figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null,
+      currentDescription: componentData.currentDescription || '',
+      hasChangeLog: componentData.changeLog.length > 0,
+      canClear: canClear
+    });
+  } else {
+    figma.ui.postMessage({
+      type: 'error',
+      message: 'Выбери компонент или компонент сет для работы с плагином'
+    });
+  }
 }
+
+// Инициализация
+sendComponentDataToUI();
 
 // Обработка сообщений от UI
 figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: string, description?: string}) => {

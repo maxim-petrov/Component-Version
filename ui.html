@@ -453,21 +453,47 @@
       color: #888;
       font-size: 13px;
     }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    .plugin-content {
+      display: block;
+    }
+
+    .plugin-content.hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h2>Версия компонента</h2>
-    <div class="menu-button" id="menu-button">
-      ⋯
-      <div class="dropdown-menu" id="dropdown-menu">
-        <button class="dropdown-item" id="history-action">История изменений</button>
-        <button class="dropdown-item" id="clear-action" style="display: none;">Clear</button>
-      </div>
-    </div>
+  <div id="empty-state" class="empty-state">
+    Выбери компонент или компонент сет для работы с плагином
   </div>
 
-  <div id="component-info" class="component-info" style="display: none;">
+  <div id="plugin-content" class="plugin-content">
+    <div class="header">
+      <h2>Версия компонента</h2>
+      <div class="menu-button" id="menu-button">
+        ⋯
+        <div class="dropdown-menu" id="dropdown-menu">
+          <button class="dropdown-item" id="history-action">История изменений</button>
+          <button class="dropdown-item" id="clear-action" style="display: none;">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="component-info" class="component-info" style="display: none;">
     <div><strong>Название в Фигме:</strong> <span id="component-name"></span></div>
     <div id="figma-version-info" style="display: none; margin-top: 4px;">
       <strong>Текущая версия в Фигме:</strong> <span id="figma-version"></span>
@@ -517,6 +543,7 @@
   </div>
 
   <div id="message" class="message"></div>
+  </div>
 
   <!-- Modal for change history -->
   <div id="history-modal" class="modal">
@@ -542,6 +569,10 @@
       const msg = event.data.pluginMessage;
 
       if (msg.type === 'init') {
+        // Show plugin content, hide empty state
+        document.getElementById('empty-state').classList.remove('show');
+        document.getElementById('plugin-content').classList.remove('hidden');
+
         componentName = msg.componentName;
         webComponent = msg.webComponent;
         currentVersion = msg.figmaComponentVersion || null;
@@ -575,7 +606,9 @@
       }
 
       if (msg.type === 'error') {
-        showMessage(msg.message, 'error');
+        // Hide plugin content, show empty state
+        document.getElementById('plugin-content').classList.add('hidden');
+        document.getElementById('empty-state').classList.add('show');
       }
 
       if (msg.type === 'success') {
