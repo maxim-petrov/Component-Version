@@ -470,13 +470,11 @@ function checkSelection(): ComponentSetNode | ComponentNode | null {
   const selection = figma.currentPage.selection;
 
   if (selection.length !== 1) {
-    figma.notify('Выберите один компонент или компонент сет');
     return null;
   }
 
   const selectedNode = selection[0];
   if (selectedNode.type !== 'COMPONENT_SET' && selectedNode.type !== 'COMPONENT') {
-    figma.notify('Выбранный элемент должен быть компонентом или компонент сетом');
     return null;
   }
 
@@ -517,8 +515,21 @@ function sendComponentDataToUI() {
 // Инициализация
 sendComponentDataToUI();
 
+// Отслеживаем изменение выбора
+figma.on('selectionchange', () => {
+  // Отправляем запрос на переключение - UI решит, можно ли переключиться
+  figma.ui.postMessage({
+    type: 'selection-change-request'
+  });
+});
+
 // Обработка сообщений от UI
 figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: string, description?: string}) => {
+  if (msg.type === 'confirm-selection-change') {
+    // UI подтвердил переключение - отправляем новые данные
+    sendComponentDataToUI();
+  }
+
   if (msg.type === 'set-version' && msg.version) {
     const component = checkSelection();
     if (!component) return;

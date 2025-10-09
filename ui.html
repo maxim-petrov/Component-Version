@@ -564,6 +564,11 @@
     const versionFields = ['major', 'minor', 'patch'];
     let currentFieldIndex = 0;
 
+    // Tracking unsaved changes
+    let hasUnsavedChanges = false;
+    let initialVersion = null;
+    let initialDescription = '';
+
     // Обработка сообщений от основного кода плагина
     window.onmessage = (event) => {
       const msg = event.data.pluginMessage;
@@ -578,23 +583,38 @@
         currentVersion = msg.figmaComponentVersion || null;
         hasChangeLog = msg.hasChangeLog || false;
 
+        // Reset unsaved changes tracking
+        hasUnsavedChanges = false;
+        initialVersion = currentVersion;
+        initialDescription = msg.currentDescription || '';
+
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';
 
+        // Reset Clear action visibility
+        document.getElementById('clear-action').style.display = 'none';
+
+        // Reset version and description fields
         if (msg.figmaComponentVersion) {
           document.getElementById('figma-version').textContent = msg.figmaComponentVersion;
           document.getElementById('figma-version-info').style.display = 'block';
           parseVersion(msg.figmaComponentVersion);
+        } else {
+          document.getElementById('figma-version-info').style.display = 'none';
+          // Reset to default 1.0.0
+          document.getElementById('major').value = '1';
+          document.getElementById('minor').value = '0';
+          document.getElementById('patch').value = '0';
         }
 
         if (webComponent) {
           document.getElementById('web-component').textContent = webComponent;
           document.getElementById('web-component-info').style.display = 'block';
+        } else {
+          document.getElementById('web-component-info').style.display = 'none';
         }
 
-        if (msg.currentDescription) {
-          document.getElementById('description').value = msg.currentDescription;
-        }
+        document.getElementById('description').value = msg.currentDescription || '';
 
         // Show/hide Clear action based on user permission
         if (msg.canClear) {
@@ -603,6 +623,32 @@
 
         // Validate version on init
         validateVersion();
+      }
+
+      if (msg.type === 'selection-change-request') {
+        // Check if we're currently showing the empty state
+        const emptyStateVisible = document.getElementById('empty-state').classList.contains('show');
+
+        // If empty state is visible, always allow switching (no unsaved changes to worry about)
+        if (emptyStateVisible) {
+          parent.postMessage({ pluginMessage: { type: 'confirm-selection-change' } }, '*');
+          return;
+        }
+
+        // Check if there are unsaved changes
+        checkForChanges();
+
+        if (hasUnsavedChanges) {
+          const confirmSwitch = confirm('Есть несохранённые изменения. Переключиться на другой элемент?');
+          if (!confirmSwitch) {
+            // Don't switch
+            return;
+          }
+        }
+
+        // Confirm the selection change
+        parent.postMessage({ pluginMessage: { type: 'confirm-selection-change' } }, '*');
+        return;
       }
 
       if (msg.type === 'error') {
@@ -837,7 +883,24 @@
         validateVersion();
       });
     });
-    
+
+    // Check for unsaved changes
+    function checkForChanges() {
+      const currentNewVersion = getCurrentVersion();
+      const currentDescription = document.getElementById('description').value;
+
+      const versionChanged = initialVersion !== currentNewVersion;
+      const descriptionChanged = initialDescription !== currentDescription;
+
+      hasUnsavedChanges = versionChanged || descriptionChanged;
+    }
+
+    // Add event listeners to track changes
+    document.getElementById('description').addEventListener('input', checkForChanges);
+    versionFields.forEach(fieldId => {
+      document.getElementById(fieldId).addEventListener('input', checkForChanges);
+    });
+
     // Сохранить версию
     document.getElementById('save').onclick = () => {
       const version = getCurrentVersion();
