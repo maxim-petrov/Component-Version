@@ -173,15 +173,63 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
+      position: relative;
     }
-    
+
     .primary {
       background: #0066cc;
       color: white;
     }
-    
+
     .primary:hover {
       background: #0052a3;
+    }
+
+    .primary:disabled {
+      background: #ccc;
+      color: #888;
+      cursor: not-allowed;
+    }
+
+    .primary:disabled:hover {
+      background: #ccc;
+    }
+
+    .tooltip {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      background: #333;
+      color: white;
+      font-size: 11px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 1000;
+    }
+
+    .primary:disabled:hover .tooltip {
+      opacity: 1;
+    }
+
+    .version-warning {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .version-warning.show {
+      display: block;
     }
     
     .secondary {
@@ -217,6 +265,24 @@
       font-size: 11px;
       color: #888;
       margin-top: 4px;
+    }
+
+    .cheat-sheet {
+      font-size: 10px;
+      color: #666;
+      margin-top: 8px;
+      padding: 8px;
+      background: #f9f9f9;
+      border-radius: 4px;
+      line-height: 1.6;
+    }
+
+    .cheat-sheet div {
+      margin-bottom: 2px;
+    }
+
+    .cheat-sheet strong {
+      color: #333;
     }
 
     textarea {
@@ -368,6 +434,11 @@
       </div>
     </div>
     <div class="hint">Используйте стрелки ← → для переключения между полями, ↑ ↓ для изменения значений</div>
+    <div class="cheat-sheet">
+      <div><strong>Major</strong> — когда заменяем компонент на новый, а старый деприкейтим</div>
+      <div><strong>Minor</strong> — новые фичи / заметные изменения</div>
+      <div><strong>Patch</strong> — небольшие изменения / доработки</div>
+    </div>
   </div>
 
   <div class="form-group">
@@ -376,10 +447,15 @@
   </div>
 
   <div class="button-group">
-    <button id="save" class="primary">Сохранить</button>
+    <button id="save" class="primary">
+      Сохранить
+      <span class="tooltip" id="save-tooltip">Версия должна быть изменена</span>
+    </button>
     <button id="cancel" class="secondary">Отмена</button>
   </div>
-  
+
+  <div id="version-warning" class="version-warning"></div>
+
   <div id="message" class="message"></div>
 
   <!-- Modal for change history -->
@@ -396,6 +472,8 @@
   <script>
     let componentName = '';
     let webComponent = null;
+    let currentVersion = null;
+    let hasChangeLog = false;
     const versionFields = ['major', 'minor', 'patch'];
     let currentFieldIndex = 0;
 
@@ -406,6 +484,8 @@
       if (msg.type === 'init') {
         componentName = msg.componentName;
         webComponent = msg.webComponent;
+        currentVersion = msg.figmaComponentVersion || null;
+        hasChangeLog = msg.hasChangeLog || false;
 
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';
@@ -422,6 +502,9 @@
         if (msg.currentDescription) {
           document.getElementById('description').value = msg.currentDescription;
         }
+
+        // Validate version on init
+        validateVersion();
       }
 
       if (msg.type === 'error') {
@@ -458,6 +541,50 @@
       const patch = document.getElementById('patch').value || '0';
       return `${major}.${minor}.${patch}`;
     }
+
+    // Сравнить две версии semver (возвращает -1 если v1 < v2, 0 если равны, 1 если v1 > v2)
+    function compareVersions(v1, v2) {
+      if (!v1 || !v2) return null;
+      const parts1 = v1.split('.').map(n => parseInt(n, 10));
+      const parts2 = v2.split('.').map(n => parseInt(n, 10));
+
+      for (let i = 0; i < 3; i++) {
+        if (parts1[i] > parts2[i]) return 1;
+        if (parts1[i] < parts2[i]) return -1;
+      }
+      return 0;
+    }
+
+    // Валидация версии
+    function validateVersion() {
+      const newVersion = getCurrentVersion();
+      const saveButton = document.getElementById('save');
+      const warningDiv = document.getElementById('version-warning');
+
+      // Если нет текущей версии или история пуста, разрешаем сохранение любой версии
+      if (!currentVersion || !hasChangeLog) {
+        saveButton.disabled = false;
+        warningDiv.classList.remove('show');
+        return;
+      }
+
+      const comparison = compareVersions(newVersion, currentVersion);
+
+      if (comparison === 0) {
+        // Версия не изменилась
+        saveButton.disabled = true;
+        warningDiv.classList.remove('show');
+      } else if (comparison < 0) {
+        // Версия понизилась
+        saveButton.disabled = false;
+        warningDiv.textContent = `⚠️ Внимание: новая версия (${newVersion}) ниже текущей (${currentVersion})`;
+        warningDiv.classList.add('show');
+      } else {
+        // Версия увеличилась
+        saveButton.disabled = false;
+        warningDiv.classList.remove('show');
+      }
+    }
     
     // Показать сообщение
     function showMessage(text, type) {
@@ -489,6 +616,37 @@
       const currentValue = parseInt(field.value) || 0;
       const newValue = Math.max(0, currentValue + delta);
       field.value = newValue;
+
+      // Сбрасываем младшие поля при увеличении старших
+      if (delta > 0) {
+        if (fieldId === 'major') {
+          document.getElementById('minor').value = '0';
+          document.getElementById('patch').value = '0';
+        } else if (fieldId === 'minor') {
+          document.getElementById('patch').value = '0';
+        }
+      }
+
+      // Проверяем на большой скачок
+      checkLargeIncrement(fieldId, currentValue, newValue);
+    }
+
+    // Проверка на большой скачок версии
+    function checkLargeIncrement(fieldId, oldValue, newValue) {
+      const warningDiv = document.getElementById('version-warning');
+
+      if (newValue - oldValue > 1) {
+        const fieldNames = { major: 'Major', minor: 'Minor', patch: 'Patch' };
+        warningDiv.textContent = `⚠️ Внимание: ${fieldNames[fieldId]} увеличен более чем на 1 (${oldValue} → ${newValue})`;
+        warningDiv.classList.add('show');
+
+        // Скрываем предупреждение через 4 секунды
+        setTimeout(() => {
+          if (warningDiv.textContent.includes('увеличен более чем на 1')) {
+            warningDiv.classList.remove('show');
+          }
+        }, 4000);
+      }
     }
     
     // Обработка клавиш для всех полей версии
@@ -508,31 +666,38 @@
               focusField(currentFieldIndex - 1);
             }
             break;
-            
+
           case 'ArrowRight':
             e.preventDefault();
             if (currentFieldIndex < versionFields.length - 1) {
               focusField(currentFieldIndex + 1);
             }
             break;
-            
+
           case 'ArrowUp':
             e.preventDefault();
             changeValue(fieldId, 1);
+            validateVersion();
             break;
-            
+
           case 'ArrowDown':
             e.preventDefault();
             changeValue(fieldId, -1);
+            validateVersion();
             break;
-            
+
           case 'Enter':
             e.preventDefault();
             document.getElementById('save').click();
             break;
         }
       });
-      
+
+      // Сохраняем предыдущее значение при фокусе
+      field.addEventListener('focus', (e) => {
+        e.target.dataset.previousValue = e.target.value;
+      });
+
       // Валидация ввода - только цифры
       field.addEventListener('input', (e) => {
         let value = e.target.value;
@@ -543,6 +708,28 @@
           value = '999';
         }
         e.target.value = value;
+        validateVersion();
+      });
+
+      // Обработка изменения при потере фокуса
+      field.addEventListener('blur', (e) => {
+        const previousValue = parseInt(e.target.dataset.previousValue) || 0;
+        const newValue = parseInt(e.target.value) || 0;
+
+        if (newValue > previousValue) {
+          // Сбрасываем младшие поля при увеличении старших
+          if (fieldId === 'major') {
+            document.getElementById('minor').value = '0';
+            document.getElementById('patch').value = '0';
+          } else if (fieldId === 'minor') {
+            document.getElementById('patch').value = '0';
+          }
+
+          // Проверяем на большой скачок
+          checkLargeIncrement(fieldId, previousValue, newValue);
+        }
+
+        validateVersion();
       });
     });
     

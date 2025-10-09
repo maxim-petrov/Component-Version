@@ -428,13 +428,15 @@ function getComponentData(componentSet: ComponentSetNode): {
   lastModified: string | null;
   changeLog: ChangeLogEntry[];
   currentDescription: string | null;
+  author: string | null;
 } {
   const webComponent = componentSet.getSharedPluginData(PLUGIN_ID, 'webComponent') || null;
   const figmaComponentVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'figmaComponentVersion') || null;
-  const lastModified = componentSet.getSharedPluginData(PLUGIN_ID, 'last_modified') || null;
+  const lastModified = componentSet.getSharedPluginData(PLUGIN_ID, 'lastModified') || null;
   const currentDescription = componentSet.getSharedPluginData(PLUGIN_ID, 'description') || null;
+  const author = componentSet.getSharedPluginData(PLUGIN_ID, 'author') || null;
 
-  const changeLogStr = componentSet.getSharedPluginData(PLUGIN_ID, 'change_log') || '[]';
+  const changeLogStr = componentSet.getSharedPluginData(PLUGIN_ID, 'changeLog') || '[]';
   let changeLog: ChangeLogEntry[] = [];
   try {
     changeLog = JSON.parse(changeLogStr);
@@ -442,7 +444,7 @@ function getComponentData(componentSet: ComponentSetNode): {
     changeLog = [];
   }
 
-  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription };
+  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription, author };
 }
 
 // Сохранить данные компонента в shared plugin data
@@ -500,10 +502,11 @@ function setComponentData(
     // Сохраняем данные
     componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
     componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', figmaComponentVersion);
-    componentSet.setSharedPluginData(PLUGIN_ID, 'last_modified', timestamp);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'lastModified', timestamp);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'author', authorName);
 
     const changeLogStr = JSON.stringify(changeLog);
-    componentSet.setSharedPluginData(PLUGIN_ID, 'change_log', changeLogStr);
+    componentSet.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
     componentSet.setSharedPluginData(PLUGIN_ID, 'description', description || '');
   } catch (error) {
     console.error('Error in setComponentData:', error);
@@ -546,7 +549,7 @@ function checkSelection(): ComponentSetNode | null {
 }
 
 // Показываем UI
-figma.showUI(__html__, { width: 320, height: 380 });
+figma.showUI(__html__, { width: 320, height: 450 });
 
 // Инициализация
 const componentSet = checkSelection();
@@ -559,7 +562,8 @@ if (componentSet) {
     componentName: componentSet.name,
     webComponent: componentData.webComponent || mapping?.webComponent || null,
     figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null,
-    currentDescription: componentData.currentDescription || ''
+    currentDescription: componentData.currentDescription || '',
+    hasChangeLog: componentData.changeLog.length > 0
   });
 } else {
   figma.ui.postMessage({
@@ -648,8 +652,9 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
       // Очищаем shared plugin data
       componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', '');
       componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', '');
-      componentSet.setSharedPluginData(PLUGIN_ID, 'last_modified', '');
-      componentSet.setSharedPluginData(PLUGIN_ID, 'change_log', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'lastModified', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'author', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'changeLog', '');
       componentSet.setSharedPluginData(PLUGIN_ID, 'description', '');
 
       // Удаляем старое поле 'version' если оно есть
