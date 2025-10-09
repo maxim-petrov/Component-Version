@@ -485,7 +485,7 @@
         <input type="number" id="patch" min="0" value="0" />
       </div>
     </div>
-    <div class="hint">Используйте стрелки ← → для переключения между полями, ↑ ↓ для изменения значений</div>
+    <div class="hint">Используй стрелки ← → для переключения между полями, ↑ ↓ для изменения значений</div>
     <div class="cheat-sheet">
       <div><strong>Major</strong> — когда заменяем компонент на новый, а старый деприкейтим</div>
       <div><strong>Minor</strong> — новые фичи / заметные изменения</div>
@@ -630,7 +630,7 @@
       } else if (comparison < 0) {
         // Версия понизилась
         saveButton.disabled = false;
-        warningDiv.textContent = `⚠️ Внимание: новая версия (${newVersion}) ниже текущей (${currentVersion})`;
+        warningDiv.textContent = `⚠️ Обрати внимание: новая версия (${newVersion}) ниже текущей (${currentVersion})`;
         warningDiv.classList.add('show');
       } else {
         // Версия увеличилась - проверяем на большой скачок
@@ -653,11 +653,11 @@
       let warning = null;
 
       if (majorDiff > 1) {
-        warning = `⚠️ Внимание: Major увеличен более чем на 1 (${oldParts[0]} → ${newParts[0]})`;
+        warning = `⚠️ Обрати внимание: Major увеличен более чем на 1 (${oldParts[0]} → ${newParts[0]})`;
       } else if (majorDiff === 0 && minorDiff > 1) {
-        warning = `⚠️ Внимание: Minor увеличен более чем на 1 (${oldParts[1]} → ${newParts[1]})`;
+        warning = `⚠️ Обрати внимание: Minor увеличен более чем на 1 (${oldParts[1]} → ${newParts[1]})`;
       } else if (majorDiff === 0 && minorDiff === 0 && patchDiff > 1) {
-        warning = `⚠️ Внимание: Patch увеличен более чем на 1 (${oldParts[2]} → ${newParts[2]})`;
+        warning = `⚠️ Обрати внимание: Patch увеличен более чем на 1 (${oldParts[2]} → ${newParts[2]})`;
       }
 
       if (warning) {
@@ -806,11 +806,6 @@
       }, '*');
     };
     
-    // Отмена
-    document.getElementById('cancel').onclick = () => {
-      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
-    };
-
     // Меню
     const menuButton = document.getElementById('menu-button');
     const dropdownMenu = document.getElementById('dropdown-menu');
@@ -818,6 +813,11 @@
     menuButton.onclick = (e) => {
       e.stopPropagation();
       dropdownMenu.classList.toggle('show');
+    };
+
+    // Prevent clicks on dropdown menu from bubbling to menu button
+    dropdownMenu.onclick = (e) => {
+      e.stopPropagation();
     };
 
     // Закрыть меню при клике вне его
