@@ -218,6 +218,116 @@
       color: #888;
       margin-top: 4px;
     }
+
+    textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      box-sizing: border-box;
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #0066cc;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      max-width: 280px;
+      max-height: 90%;
+      overflow-y: auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #666;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .history-item {
+      padding: 12px;
+      border-left: 3px solid #0066cc;
+      background: #f5f5f5;
+      margin-bottom: 12px;
+      border-radius: 4px;
+    }
+
+    .history-version {
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .history-meta {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .history-description {
+      font-size: 12px;
+      color: #555;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -226,6 +336,7 @@
     <div class="menu-button" id="menu-button">
       ⋯
       <div class="dropdown-menu" id="dropdown-menu">
+        <button class="dropdown-item" id="history-action">История изменений</button>
         <button class="dropdown-item" id="clear-action">Clear</button>
       </div>
     </div>
@@ -258,13 +369,29 @@
     </div>
     <div class="hint">Используйте стрелки ← → для переключения между полями, ↑ ↓ для изменения значений</div>
   </div>
-  
+
+  <div class="form-group">
+    <label for="description">Что изменилось (опционально):</label>
+    <textarea id="description" placeholder="Опишите изменения в этой версии..."></textarea>
+  </div>
+
   <div class="button-group">
     <button id="save" class="primary">Сохранить</button>
     <button id="cancel" class="secondary">Отмена</button>
   </div>
   
   <div id="message" class="message"></div>
+
+  <!-- Modal for change history -->
+  <div id="history-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">История изменений</div>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </div>
 
   <script>
     let componentName = '';
@@ -291,6 +418,10 @@
         if (msg.figmaComponentVersion) {
           parseVersion(msg.figmaComponentVersion);
         }
+
+        if (msg.currentDescription) {
+          document.getElementById('description').value = msg.currentDescription;
+        }
       }
 
       if (msg.type === 'error') {
@@ -303,6 +434,10 @@
         setTimeout(() => {
           parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
         }, 1500);
+      }
+
+      if (msg.type === 'change-log') {
+        showChangeLog(msg.changeLog);
       }
     };
     
@@ -414,12 +549,14 @@
     // Сохранить версию
     document.getElementById('save').onclick = () => {
       const version = getCurrentVersion();
+      const description = document.getElementById('description').value.trim();
 
       parent.postMessage({
         pluginMessage: {
           type: 'set-version',
           version: version,
-          webComponent: webComponent
+          webComponent: webComponent,
+          description: description || undefined
         }
       }, '*');
     };
@@ -443,10 +580,77 @@
       dropdownMenu.classList.remove('show');
     });
 
+    // History action
+    document.getElementById('history-action').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'get-change-log' } }, '*');
+      dropdownMenu.classList.remove('show');
+    };
+
     // Clear action
     document.getElementById('clear-action').onclick = () => {
       parent.postMessage({ pluginMessage: { type: 'clear-version' } }, '*');
       dropdownMenu.classList.remove('show');
+    };
+
+    // Show change history modal
+    function showChangeLog(changeLog) {
+      const modal = document.getElementById('history-modal');
+      const historyList = document.getElementById('history-list');
+
+      historyList.innerHTML = '';
+
+      if (!changeLog || changeLog.length === 0) {
+        historyList.innerHTML = '<div class="history-empty">История изменений пуста</div>';
+      } else {
+        changeLog.forEach(entry => {
+          const item = document.createElement('div');
+          item.className = 'history-item';
+
+          const versionDiv = document.createElement('div');
+          versionDiv.className = 'history-version';
+          versionDiv.textContent = `v${entry.version}`;
+          item.appendChild(versionDiv);
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'history-meta';
+          const date = new Date(entry.timestamp);
+          const formattedDate = date.toLocaleString('ru-RU', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          metaDiv.textContent = formattedDate;
+          if (entry.author) {
+            metaDiv.textContent += ` • ${entry.author}`;
+          }
+          item.appendChild(metaDiv);
+
+          if (entry.description) {
+            const descDiv = document.createElement('div');
+            descDiv.className = 'history-description';
+            descDiv.textContent = entry.description;
+            item.appendChild(descDiv);
+          }
+
+          historyList.appendChild(item);
+        });
+      }
+
+      modal.classList.add('show');
+    }
+
+    // Close modal
+    document.getElementById('modal-close').onclick = () => {
+      document.getElementById('history-modal').classList.remove('show');
+    };
+
+    // Close modal on background click
+    document.getElementById('history-modal').onclick = (e) => {
+      if (e.target.id === 'history-modal') {
+        document.getElementById('history-modal').classList.remove('show');
+      }
     };
 
     // Фокус на первое поле

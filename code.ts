@@ -413,22 +413,44 @@ function isValidSemver(version: string): boolean {
   return semverRegex.test(version);
 }
 
+// Интерфейс для записи в истории изменений
+interface ChangeLogEntry {
+  version: string;
+  timestamp: string;
+  description?: string;
+  author?: string;
+}
+
 // Получить данные компонента из shared plugin data
 function getComponentData(componentSet: ComponentSetNode): {
   webComponent: string | null;
   figmaComponentVersion: string | null;
+  lastModified: string | null;
+  changeLog: ChangeLogEntry[];
+  currentDescription: string | null;
 } {
   const webComponent = componentSet.getSharedPluginData(PLUGIN_ID, 'webComponent') || null;
   const figmaComponentVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'figmaComponentVersion') || null;
+  const lastModified = componentSet.getSharedPluginData(PLUGIN_ID, 'last_modified') || null;
+  const currentDescription = componentSet.getSharedPluginData(PLUGIN_ID, 'description') || null;
 
-  return { webComponent, figmaComponentVersion };
+  const changeLogStr = componentSet.getSharedPluginData(PLUGIN_ID, 'change_log') || '[]';
+  let changeLog: ChangeLogEntry[] = [];
+  try {
+    changeLog = JSON.parse(changeLogStr);
+  } catch (e) {
+    changeLog = [];
+  }
+
+  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription };
 }
 
 // Сохранить данные компонента в shared plugin data
 function setComponentData(
   componentSet: ComponentSetNode,
   webComponent: string,
-  figmaComponentVersion: string
+  figmaComponentVersion: string,
+  description?: string
 ): void {
   // Удаляем старое поле 'version' если оно есть
   const oldVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'version');
@@ -436,8 +458,40 @@ function setComponentData(
     componentSet.setSharedPluginData(PLUGIN_ID, 'version', '');
   }
 
+  // Получаем текущую историю изменений
+  const componentData = getComponentData(componentSet);
+  const changeLog = componentData.changeLog;
+
+  // Создаём новую запись в истории изменений
+  const timestamp = new Date().toISOString();
+  const newEntry: ChangeLogEntry = {
+    version: figmaComponentVersion,
+    timestamp: timestamp,
+  };
+
+  if (description) {
+    newEntry.description = description;
+  }
+
+  // Пытаемся получить автора из Figma API (если доступно)
+  try {
+    const currentUser = figma.currentUser;
+    if (currentUser) {
+      newEntry.author = currentUser.name;
+    }
+  } catch (e) {
+    // Если не удалось получить пользователя, продолжаем без автора
+  }
+
+  // Добавляем новую запись в начало истории
+  changeLog.unshift(newEntry);
+
+  // Сохраняем данные
   componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
   componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', figmaComponentVersion);
+  componentSet.setSharedPluginData(PLUGIN_ID, 'last_modified', timestamp);
+  componentSet.setSharedPluginData(PLUGIN_ID, 'change_log', JSON.stringify(changeLog));
+  componentSet.setSharedPluginData(PLUGIN_ID, 'description', description || '');
 }
 
 // Обновить описание компонента с версией
@@ -475,7 +529,7 @@ function checkSelection(): ComponentSetNode | null {
 }
 
 // Показываем UI
-figma.showUI(__html__, { width: 320, height: 260 });
+figma.showUI(__html__, { width: 320, height: 380 });
 
 // Инициализация
 const componentSet = checkSelection();
@@ -487,7 +541,8 @@ if (componentSet) {
     type: 'init',
     componentName: componentSet.name,
     webComponent: componentData.webComponent || mapping?.webComponent || null,
-    figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null
+    figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null,
+    currentDescription: componentData.currentDescription || ''
   });
 } else {
   figma.ui.postMessage({
@@ -497,7 +552,7 @@ if (componentSet) {
 }
 
 // Обработка сообщений от UI
-figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: string}) => {
+figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: string, description?: string}) => {
   if (msg.type === 'set-version' && msg.version) {
     const componentSet = checkSelection();
     if (!componentSet) return;
@@ -525,7 +580,7 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
 
     try {
       // Сохраняем данные в shared plugin data
-      setComponentData(componentSet, webComponent, msg.version);
+      setComponentData(componentSet, webComponent, msg.version, msg.description);
 
       // Обновляем описание
       updateComponentDescription(componentSet, msg.version);
@@ -544,6 +599,24 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
     }
   }
 
+  if (msg.type === 'get-change-log') {
+    const componentSet = checkSelection();
+    if (!componentSet) return;
+
+    try {
+      const componentData = getComponentData(componentSet);
+      figma.ui.postMessage({
+        type: 'change-log',
+        changeLog: componentData.changeLog
+      });
+    } catch (error) {
+      figma.ui.postMessage({
+        type: 'error',
+        message: 'Ошибка при получении истории изменений'
+      });
+    }
+  }
+
   if (msg.type === 'clear-version') {
     const componentSet = checkSelection();
     if (!componentSet) return;
@@ -552,6 +625,9 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
       // Очищаем shared plugin data
       componentSet.setSharedPluginData(PLUGIN_ID, 'webComponent', '');
       componentSet.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'last_modified', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'change_log', '');
+      componentSet.setSharedPluginData(PLUGIN_ID, 'description', '');
 
       // Удаляем старое поле 'version' если оно есть
       const oldVersion = componentSet.getSharedPluginData(PLUGIN_ID, 'version');
