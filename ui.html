@@ -486,6 +486,7 @@
       </div>
     </div>
     <div class="hint">Используй стрелки ← → для переключения между полями, ↑ ↓ для изменения значений</div>
+    <div id="version-warning" class="version-warning"></div>
     <div class="cheat-sheet">
       <div><strong>Major</strong> — когда заменяем компонент на новый, а старый деприкейтим</div>
       <div><strong>Minor</strong> — новые фичи / заметные изменения</div>
@@ -504,8 +505,6 @@
       <span class="tooltip" id="save-tooltip">Версия должна быть изменена</span>
     </button>
   </div>
-
-  <div id="version-warning" class="version-warning"></div>
 
   <div id="message" class="message"></div>
 
@@ -653,11 +652,11 @@
       let warning = null;
 
       if (majorDiff > 1) {
-        warning = `⚠️ Обрати внимание: Major увеличен более чем на 1 (${oldParts[0]} → ${newParts[0]})`;
+        warning = `⚠️ Обрати внимание: Major увеличен более чем на 1 (${oldVersion} → ${newVersion})`;
       } else if (majorDiff === 0 && minorDiff > 1) {
-        warning = `⚠️ Обрати внимание: Minor увеличен более чем на 1 (${oldParts[1]} → ${newParts[1]})`;
+        warning = `⚠️ Обрати внимание: Minor увеличен более чем на 1 (${oldVersion} → ${newVersion})`;
       } else if (majorDiff === 0 && minorDiff === 0 && patchDiff > 1) {
-        warning = `⚠️ Обрати внимание: Patch увеличен более чем на 1 (${oldParts[2]} → ${newParts[2]})`;
+        warning = `⚠️ Обрати внимание: Patch увеличен более чем на 1 (${oldVersion} → ${newVersion})`;
       }
 
       if (warning) {
