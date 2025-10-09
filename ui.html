@@ -2,8 +2,11 @@
 <html>
 <head>
   <style>
-    body {
+    * {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
       margin: 16px;
       padding: 0;
       background: white;
@@ -268,7 +271,7 @@
     }
 
     .cheat-sheet {
-      font-size: 10px;
+      font-size: 11px;
       color: #666;
       margin-top: 8px;
       padding: 8px;
@@ -291,7 +294,6 @@
       border: 1px solid #ddd;
       border-radius: 4px;
       font-size: 12px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       box-sizing: border-box;
       resize: vertical;
       min-height: 60px;
@@ -458,7 +460,7 @@
   <div id="component-info" class="component-info" style="display: none;">
     <div><strong>Название в Фигме:</strong> <span id="component-name"></span></div>
     <div id="figma-version-info" style="display: none; margin-top: 4px;">
-      <strong>Версия в Фигме:</strong> <span id="figma-version"></span>
+      <strong>Текущая версия в Фигме:</strong> <span id="figma-version"></span>
     </div>
     <div id="web-component-info" style="display: none; margin-top: 4px;">
       <strong>Название в Web:</strong> <span id="web-component"></span>
@@ -466,7 +468,7 @@
   </div>
 
   <div class="form-group">
-    <label>Версия (semver):</label>
+    <label>Новая версия:</label>
     <div class="version-inputs">
       <div class="version-field">
         <label for="major">Major</label>
@@ -492,17 +494,15 @@
   </div>
 
   <div class="form-group">
-    <label for="description">Что изменилось (опционально):</label>
-    <textarea id="description" placeholder="Опишите изменения в этой версии..."></textarea>
-    <div class="hint">Поддерживается markdown: **жирный**, *курсив*, `код`, [ссылка](url), списки</div>
+    <label for="description">Что изменилось:</label>
+    <textarea id="description" placeholder="Опиши изменения в этой версии (опционально)"></textarea>
   </div>
 
   <div class="button-group">
-    <button id="save" class="primary">
+    <button id="save" class="primary" style="flex: none; width: 100%;">
       Сохранить
       <span class="tooltip" id="save-tooltip">Версия должна быть изменена</span>
     </button>
-    <button id="cancel" class="secondary">Отмена</button>
   </div>
 
   <div id="version-warning" class="version-warning"></div>
