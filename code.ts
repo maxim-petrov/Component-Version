@@ -549,7 +549,7 @@ function checkSelection(): ComponentSetNode | ComponentNode | null {
 }
 
 // Показываем UI
-figma.showUI(__html__, { width: 320, height: 450 });
+figma.showUI(__html__, { width: 320, height: 520 });
 
 // Инициализация
 const component = checkSelection();
