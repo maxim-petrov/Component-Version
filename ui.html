@@ -385,7 +385,54 @@
       font-size: 12px;
       color: #555;
       margin-top: 6px;
+    }
+
+    .history-description p {
+      margin: 4px 0;
+    }
+
+    .history-description p:first-child {
+      margin-top: 0;
+    }
+
+    .history-description p:last-child {
+      margin-bottom: 0;
+    }
+
+    .history-description strong {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .history-description em {
       font-style: italic;
+    }
+
+    .history-description code {
+      background: #f0f0f0;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+      font-size: 11px;
+    }
+
+    .history-description ul,
+    .history-description ol {
+      margin: 4px 0;
+      padding-left: 20px;
+    }
+
+    .history-description li {
+      margin: 2px 0;
+    }
+
+    .history-description a {
+      color: #0066cc;
+      text-decoration: none;
+    }
+
+    .history-description a:hover {
+      text-decoration: underline;
     }
 
     .history-empty {
@@ -409,9 +456,12 @@
   </div>
 
   <div id="component-info" class="component-info" style="display: none;">
-    <div><strong>Figma:</strong> <span id="component-name"></span></div>
+    <div><strong>Название в Фигме:</strong> <span id="component-name"></span></div>
+    <div id="figma-version-info" style="display: none; margin-top: 4px;">
+      <strong>Версия в Фигме:</strong> <span id="figma-version"></span>
+    </div>
     <div id="web-component-info" style="display: none; margin-top: 4px;">
-      <strong>Web Component:</strong> <span id="web-component"></span>
+      <strong>Название в Web:</strong> <span id="web-component"></span>
     </div>
   </div>
 
@@ -444,6 +494,7 @@
   <div class="form-group">
     <label for="description">Что изменилось (опционально):</label>
     <textarea id="description" placeholder="Опишите изменения в этой версии..."></textarea>
+    <div class="hint">Поддерживается markdown: **жирный**, *курсив*, `код`, [ссылка](url), списки</div>
   </div>
 
   <div class="button-group">
@@ -490,13 +541,15 @@
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';
 
+        if (msg.figmaComponentVersion) {
+          document.getElementById('figma-version').textContent = msg.figmaComponentVersion;
+          document.getElementById('figma-version-info').style.display = 'block';
+          parseVersion(msg.figmaComponentVersion);
+        }
+
         if (webComponent) {
           document.getElementById('web-component').textContent = webComponent;
           document.getElementById('web-component-info').style.display = 'block';
-        }
-
-        if (msg.figmaComponentVersion) {
-          parseVersion(msg.figmaComponentVersion);
         }
 
         if (msg.currentDescription) {
@@ -784,6 +837,55 @@
       dropdownMenu.classList.remove('show');
     };
 
+    // Simple markdown parser
+    function parseMarkdown(text) {
+      if (!text) return '';
+
+      let html = text;
+
+      // Escape HTML
+      html = html.replace(/&/g, '&amp;')
+                 .replace(/</g, '&lt;')
+                 .replace(/>/g, '&gt;');
+
+      // Bold: **text** or __text__
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                 .replace(/__(.+?)__/g, '<strong>$1</strong>');
+
+      // Italic: *text* or _text_
+      html = html.replace(/\*(.+?)\*/g, '<em>$1</em>')
+                 .replace(/_(.+?)_/g, '<em>$1</em>');
+
+      // Inline code: `code`
+      html = html.replace(/`(.+?)`/g, '<code>$1</code>');
+
+      // Links: [text](url)
+      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+      // Line breaks
+      html = html.replace(/\n/g, '<br>');
+
+      // Lists: lines starting with - or *
+      html = html.replace(/((?:^|\n)(?:[-*]\s.+(?:\n|$))+)/g, (match) => {
+        const items = match.trim().split('\n').map(line => {
+          const text = line.replace(/^[-*]\s/, '');
+          return `<li>${text}</li>`;
+        }).join('');
+        return `<ul>${items}</ul>`;
+      });
+
+      // Numbered lists: lines starting with 1. 2. etc
+      html = html.replace(/((?:^|\n)(?:\d+\.\s.+(?:\n|$))+)/g, (match) => {
+        const items = match.trim().split('\n').map(line => {
+          const text = line.replace(/^\d+\.\s/, '');
+          return `<li>${text}</li>`;
+        }).join('');
+        return `<ol>${items}</ol>`;
+      });
+
+      return html;
+    }
+
     // Show change history modal
     function showChangeLog(changeLog) {
       const modal = document.getElementById('history-modal');
@@ -820,7 +922,7 @@
           if (entry.description) {
             const descDiv = document.createElement('div');
             descDiv.className = 'history-description';
-            descDiv.textContent = entry.description;
+            descDiv.innerHTML = parseMarkdown(entry.description);
             item.appendChild(descDiv);
           }
 
