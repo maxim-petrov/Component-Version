@@ -557,13 +557,18 @@ if (component) {
   const componentData = getComponentData(component);
   const mapping = findWebComponent(component.name);
 
+  // Проверяем имя текущего пользователя для показа Clear action
+  const currentUser = figma.currentUser;
+  const canClear = currentUser?.name === 'Maxim Petrov';
+
   figma.ui.postMessage({
     type: 'init',
     componentName: component.name,
     webComponent: componentData.webComponent || mapping?.webComponent || null,
     figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null,
     currentDescription: componentData.currentDescription || '',
-    hasChangeLog: componentData.changeLog.length > 0
+    hasChangeLog: componentData.changeLog.length > 0,
+    canClear: canClear
   });
 } else {
   figma.ui.postMessage({

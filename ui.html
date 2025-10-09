@@ -452,7 +452,7 @@
       ⋯
       <div class="dropdown-menu" id="dropdown-menu">
         <button class="dropdown-item" id="history-action">История изменений</button>
-        <button class="dropdown-item" id="clear-action">Clear</button>
+        <button class="dropdown-item" id="clear-action" style="display: none;">Clear</button>
       </div>
     </div>
   </div>
@@ -553,6 +553,11 @@
 
         if (msg.currentDescription) {
           document.getElementById('description').value = msg.currentDescription;
+        }
+
+        // Show/hide Clear action based on user permission
+        if (msg.canClear) {
+          document.getElementById('clear-action').style.display = 'block';
         }
 
         // Validate version on init
