@@ -975,6 +975,27 @@
                  .replace(/</g, '&lt;')
                  .replace(/>/g, '&gt;');
 
+      // Line breaks first
+      html = html.replace(/\n/g, '<br>');
+
+      // Lists: lines starting with - or * (BEFORE processing bold/italic to avoid consuming asterisks)
+      html = html.replace(/((?:^|<br>)(?:[-*]\s.+?)(?=<br>|$))+/g, (match) => {
+        const items = match.split(/<br>/).filter(line => line.trim()).map(line => {
+          const text = line.replace(/^[-*]\s/, '');
+          return `<li>${text}</li>`;
+        }).join('');
+        return `<ul>${items}</ul>`;
+      });
+
+      // Numbered lists: lines starting with 1. 2. etc (BEFORE processing bold/italic)
+      html = html.replace(/((?:^|<br>)(?:\d+\.\s.+?)(?=<br>|$))+/g, (match) => {
+        const items = match.split(/<br>/).filter(line => line.trim()).map(line => {
+          const text = line.replace(/^\d+\.\s/, '');
+          return `<li>${text}</li>`;
+        }).join('');
+        return `<ol>${items}</ol>`;
+      });
+
       // Bold: **text** or __text__
       html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
                  .replace(/__(.+?)__/g, '<strong>$1</strong>');
@@ -988,27 +1009,6 @@
 
       // Links: [text](url)
       html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-
-      // Line breaks
-      html = html.replace(/\n/g, '<br>');
-
-      // Lists: lines starting with - or *
-      html = html.replace(/((?:^|\n)(?:[-*]\s.+(?:\n|$))+)/g, (match) => {
-        const items = match.trim().split('\n').map(line => {
-          const text = line.replace(/^[-*]\s/, '');
-          return `<li>${text}</li>`;
-        }).join('');
-        return `<ul>${items}</ul>`;
-      });
-
-      // Numbered lists: lines starting with 1. 2. etc
-      html = html.replace(/((?:^|\n)(?:\d+\.\s.+(?:\n|$))+)/g, (match) => {
-        const items = match.trim().split('\n').map(line => {
-          const text = line.replace(/^\d+\.\s/, '');
-          return `<li>${text}</li>`;
-        }).join('');
-        return `<ol>${items}</ol>`;
-      });
 
       return html;
     }
