@@ -454,12 +454,13 @@ function updateComponentDescription(component: ComponentSetNode | ComponentNode,
   const currentDescription = component.description || '';
 
   // Удаляем старую версию из описания (если есть)
-  const versionPattern = /\s*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
+  // Ищем версию в конце строки, возможно с пустыми строками перед ней
+  const versionPattern = /\n*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
   const descriptionWithoutVersion = currentDescription.replace(versionPattern, '').trim();
 
-  // Добавляем новую версию
+  // Добавляем новую версию с пустой строкой перед ней, если есть описание
   const newDescription = descriptionWithoutVersion
-    ? `${descriptionWithoutVersion} v${version}`
+    ? `${descriptionWithoutVersion}\n\nv${version}`
     : `v${version}`;
 
   component.description = newDescription;
@@ -621,7 +622,7 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
 
       // Удаляем версию из описания
       const currentDescription = component.description || '';
-      const versionPattern = /\s*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
+      const versionPattern = /\n*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
       const descriptionWithoutVersion = currentDescription.replace(versionPattern, '').trim();
       component.description = descriptionWithoutVersion;
 
