@@ -342,6 +342,36 @@ function findWebComponent(figmaComponentName: string): ComponentMapping | null {
   ) || null;
 }
 
+// Найти все компоненты на текущей странице по списку имён
+function findRelatedComponents(figmaComponentList: string[]): (ComponentSetNode | ComponentNode)[] {
+  const allComponents: (ComponentSetNode | ComponentNode)[] = [];
+
+  // Рекурсивная функция для поиска компонентов
+  function traverse(node: BaseNode) {
+    if (node.type === 'COMPONENT_SET' || node.type === 'COMPONENT') {
+      // Проверяем, соответствует ли имя компонента какому-либо имени из списка
+      const matchesName = figmaComponentList.some(name =>
+        node.name.includes(name) || name.includes(node.name)
+      );
+      if (matchesName) {
+        allComponents.push(node as ComponentSetNode | ComponentNode);
+      }
+    }
+
+    // Рекурсивно обходим дочерние узлы
+    if ('children' in node) {
+      for (const child of node.children) {
+        traverse(child);
+      }
+    }
+  }
+
+  // Начинаем обход с текущей страницы
+  traverse(figma.currentPage);
+
+  return allComponents;
+}
+
 // Функция валидации semver
 function isValidSemver(version: string): boolean {
   const semverRegex = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
@@ -557,14 +587,29 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
     }
 
     try {
-      // Сохраняем данные в shared plugin data
-      setComponentData(component, webComponent, msg.version, msg.description);
+      // Находим все связанные компоненты из того же figmaComponentList
+      let relatedComponents: (ComponentSetNode | ComponentNode)[] = [component];
 
-      // Обновляем описание
-      updateComponentDescription(component, msg.version);
+      if (mapping && mapping.figmaComponentList.length > 1) {
+        // Ищем все компоненты из этого списка на текущей странице
+        relatedComponents = findRelatedComponents(mapping.figmaComponentList);
+      }
 
-      // Показываем уведомление
-      figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}"`);
+      // Обновляем все связанные компоненты
+      for (const relatedComponent of relatedComponents) {
+        // Сохраняем данные в shared plugin data
+        setComponentData(relatedComponent, webComponent, msg.version, msg.description);
+
+        // Обновляем описание
+        updateComponentDescription(relatedComponent, msg.version);
+      }
+
+      // Показываем уведомление с количеством обновлённых компонентов
+      if (relatedComponents.length > 1) {
+        figma.notify(`Версия ${msg.version} установлена для ${relatedComponents.length} компонентов`);
+      } else {
+        figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}"`);
+      }
 
       // Отправляем сигнал успеха в UI
       figma.ui.postMessage({
