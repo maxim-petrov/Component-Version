@@ -614,7 +614,8 @@
           document.getElementById('web-component-info').style.display = 'none';
         }
 
-        document.getElementById('description').value = msg.currentDescription || '';
+        // Don't show the saved description - always keep it blank
+        document.getElementById('description').value = '';
 
         // Show/hide Clear action based on user permission
         if (msg.canClear) {
@@ -658,11 +659,27 @@
       }
 
       if (msg.type === 'success') {
-        showMessage(msg.message, 'success');
-        // Закрываем плагин через 1.5 секунды после успешного сохранения
-        setTimeout(() => {
-          parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
-        }, 1500);
+        // Update the current version to the newly saved version
+        const savedVersion = getCurrentVersion();
+        currentVersion = savedVersion;
+        initialVersion = savedVersion;
+
+        // Update the displayed current version
+        document.getElementById('figma-version').textContent = savedVersion;
+        document.getElementById('figma-version-info').style.display = 'block';
+
+        // Clear the description field
+        document.getElementById('description').value = '';
+        initialDescription = '';
+
+        // Reset unsaved changes flag
+        hasUnsavedChanges = false;
+
+        // Re-validate to disable the Save button
+        validateVersion();
+
+        // Hide any warnings
+        document.getElementById('version-warning').classList.remove('show');
       }
 
       if (msg.type === 'change-log') {

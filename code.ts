@@ -563,11 +563,10 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
       // Обновляем описание
       updateComponentDescription(component, msg.version);
 
-      // Получаем автора для уведомления
-      const currentUser = figma.currentUser;
-      const authorInfo = currentUser?.name ? ` (автор: ${currentUser.name})` : '';
+      // Показываем уведомление
+      figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}"`);
 
-      figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}" (${webComponent})${authorInfo}`);
+      // Отправляем сигнал успеха в UI
       figma.ui.postMessage({
         type: 'success',
         message: `Версия ${msg.version} успешно установлена`
