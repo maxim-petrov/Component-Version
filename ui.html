@@ -586,7 +586,7 @@
         // Reset unsaved changes tracking
         hasUnsavedChanges = false;
         initialVersion = currentVersion;
-        initialDescription = msg.currentDescription || '';
+        initialDescription = ''; // Always empty since we clear the description field
 
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';
