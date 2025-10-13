@@ -585,7 +585,6 @@
 
         // Reset unsaved changes tracking
         hasUnsavedChanges = false;
-        initialVersion = currentVersion;
         initialDescription = ''; // Always empty since we clear the description field
 
         document.getElementById('component-name').textContent = componentName;
@@ -606,6 +605,9 @@
           document.getElementById('minor').value = '0';
           document.getElementById('patch').value = '0';
         }
+
+        // Set initialVersion to the actual version in the fields (after parseVersion or setting defaults)
+        initialVersion = getCurrentVersion();
 
         if (webComponent) {
           document.getElementById('web-component').textContent = webComponent;
