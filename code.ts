@@ -336,9 +336,7 @@ interface ComponentMapping {
 // Найти соответствующий webComponent по имени компонента Figma
 function findWebComponent(figmaComponentName: string): ComponentMapping | null {
   return COMPONENT_MAPPING.find(mapping =>
-    mapping.figmaComponentList.some(name =>
-      figmaComponentName.includes(name) || name.includes(figmaComponentName)
-    )
+    mapping.figmaComponentList.some(name => name === figmaComponentName)
   ) || null;
 }
 
@@ -349,10 +347,8 @@ function findRelatedComponents(figmaComponentList: string[]): (ComponentSetNode 
   // Рекурсивная функция для поиска компонентов
   function traverse(node: BaseNode) {
     if (node.type === 'COMPONENT_SET' || node.type === 'COMPONENT') {
-      // Проверяем, соответствует ли имя компонента какому-либо имени из списка
-      const matchesName = figmaComponentList.some(name =>
-        node.name.includes(name) || name.includes(node.name)
-      );
+      // Проверяем точное совпадение имени компонента с именами из списка
+      const matchesName = figmaComponentList.some(name => node.name === name);
       if (matchesName) {
         allComponents.push(node as ComponentSetNode | ComponentNode);
       }
