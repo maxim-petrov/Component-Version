@@ -493,7 +493,7 @@ function updateComponentDescription(component: ComponentSetNode | ComponentNode,
 }
 
 // Обновить версию в слое "Heading/Version" на странице 432-7678
-function updateVersionOnDocumentationPage(webComponentName: string, version: string): void {
+function updateVersionOnDocumentationPage(webComponentName: string, version: string, description?: string): void {
   try {
     // Ищем страницу с nodeId 432-7678
     const targetPage = figma.root.children.find(page => page.id === '432:7678');
@@ -563,13 +563,65 @@ function updateVersionOnDocumentationPage(webComponentName: string, version: str
 
     // Обновляем sharedPluginData для всех инстансов внутри "Components"
     if (componentsLayer && 'children' in componentsLayer) {
+      // Получаем текущего пользователя для author
+      const currentUser = figma.currentUser;
+      let authorName: string;
+      try {
+        if (currentUser && currentUser.name) {
+          authorName = currentUser.name;
+        } else if (currentUser && currentUser.id) {
+          const userId = String(currentUser.id);
+          authorName = `User ${userId.substring(0, Math.min(8, userId.length))}`;
+        } else {
+          authorName = 'Unknown User';
+        }
+      } catch (e) {
+        console.error('Error getting current user:', e);
+        authorName = 'Unknown User';
+      }
+
+      const timestamp = new Date().toISOString();
+
+      // Создаём новую запись в changelog
+      const newEntry: ChangeLogEntry = {
+        version: version,
+        timestamp: timestamp,
+        author: authorName,
+      };
+
+      if (description) {
+        newEntry.description = description;
+      }
+
+      // Получаем существующий changeLog (если есть) или создаём новый
+      let changeLog: ChangeLogEntry[] = [];
+      const firstChild = componentsLayer.children[0];
+      if (firstChild && firstChild.type === 'INSTANCE') {
+        const existingChangeLogStr = firstChild.getSharedPluginData(PLUGIN_ID, 'changeLog');
+        if (existingChangeLogStr) {
+          try {
+            changeLog = JSON.parse(existingChangeLogStr);
+          } catch (e) {
+            changeLog = [];
+          }
+        }
+      }
+
+      // Добавляем новую запись в начало истории
+      changeLog.unshift(newEntry);
+      const changeLogStr = JSON.stringify(changeLog);
+
       for (const child of componentsLayer.children) {
         if (child.type === 'INSTANCE') {
           const instance = child as InstanceNode;
 
-          // Копируем sharedPluginData из основного компонента
+          // Копируем все sharedPluginData
           instance.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', version);
           instance.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponentName);
+          instance.setSharedPluginData(PLUGIN_ID, 'description', description || '');
+          instance.setSharedPluginData(PLUGIN_ID, 'author', authorName);
+          instance.setSharedPluginData(PLUGIN_ID, 'lastModified', timestamp);
+          instance.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
 
           console.log(`Updated sharedPluginData for instance "${instance.name}"`);
         }
@@ -692,7 +744,7 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
       }
 
       // Обновляем версию на странице документации
-      updateVersionOnDocumentationPage(webComponent, msg.version);
+      updateVersionOnDocumentationPage(webComponent, msg.version, msg.description);
 
       // Показываем уведомление с количеством обновлённых компонентов
       if (relatedComponents.length > 1) {
