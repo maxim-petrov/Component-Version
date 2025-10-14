@@ -504,66 +504,79 @@ function updateVersionOnDocumentationPage(webComponentName: string, version: str
     }
 
     // Ищем top-level auto-layout слой с именем webComponentName
-    let targetFrame: FrameNode | null = null;
+    let targetFrame: SceneNode | null = null;
     for (const child of targetPage.children) {
-      if (child.type === 'FRAME' && child.name === webComponentName && child.layoutMode !== 'NONE') {
-        targetFrame = child as FrameNode;
+      if (child.name === webComponentName && 'layoutMode' in child && child.layoutMode !== 'NONE') {
+        targetFrame = child as SceneNode;
         break;
       }
     }
 
     if (!targetFrame) {
-      console.log(`Frame with name "${webComponentName}" not found on page 432:7678`);
+      console.log(`Auto-layout frame with name "${webComponentName}" not found on page 432:7678`);
       return;
     }
 
-    // Ищем слой "Heading" внутри найденного фрейма
-    function findHeadingLayer(node: BaseNode): SceneNode | null {
-      if ('children' in node) {
-        for (const child of node.children) {
-          if (child.name === 'Heading') {
-            return child as SceneNode;
+    // Ищем слои "Heading" и "Components" среди прямых детей targetFrame
+    let headingLayer: SceneNode | null = null;
+    let componentsLayer: SceneNode | null = null;
+
+    if ('children' in targetFrame) {
+      for (const child of targetFrame.children) {
+        if (child.name === 'Heading') {
+          headingLayer = child as SceneNode;
+        }
+        if (child.name === 'Components') {
+          componentsLayer = child as SceneNode;
+        }
+      }
+    }
+
+    // Обновляем текстовый слой "Version" внутри "Heading"
+    if (headingLayer) {
+      let versionLayer: TextNode | null = null;
+      if ('children' in headingLayer) {
+        for (const child of headingLayer.children) {
+          if (child.type === 'TEXT' && child.name === 'Version') {
+            versionLayer = child as TextNode;
+            break;
           }
-          const result = findHeadingLayer(child);
-          if (result) return result;
         }
       }
-      return null;
-    }
 
-    const headingLayer = findHeadingLayer(targetFrame);
+      if (versionLayer) {
+        const newVersionText = `v${version}`;
 
-    if (!headingLayer) {
+        // Загружаем шрифт перед изменением текста
+        figma.loadFontAsync(versionLayer.fontName as FontName).then(() => {
+          versionLayer.characters = newVersionText;
+          console.log(`Updated version to "${newVersionText}" in Heading/Version layer`);
+        }).catch(error => {
+          console.error('Error loading font:', error);
+        });
+      } else {
+        console.log(`Text layer "Version" not found inside "Heading" layer`);
+      }
+    } else {
       console.log(`Layer "Heading" not found in frame "${webComponentName}"`);
-      return;
     }
 
-    // Ищем текстовый слой "Version" внутри "Heading"
-    let versionLayer: TextNode | null = null;
-    if ('children' in headingLayer) {
-      for (const child of headingLayer.children) {
-        if (child.type === 'TEXT' && child.name === 'Version') {
-          versionLayer = child as TextNode;
-          break;
+    // Обновляем sharedPluginData для всех инстансов внутри "Components"
+    if (componentsLayer && 'children' in componentsLayer) {
+      for (const child of componentsLayer.children) {
+        if (child.type === 'INSTANCE') {
+          const instance = child as InstanceNode;
+
+          // Копируем sharedPluginData из основного компонента
+          instance.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', version);
+          instance.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponentName);
+
+          console.log(`Updated sharedPluginData for instance "${instance.name}"`);
         }
       }
+    } else {
+      console.log(`Layer "Components" not found in frame "${webComponentName}"`);
     }
-
-    if (!versionLayer) {
-      console.log(`Text layer "Version" not found inside "Heading" layer`);
-      return;
-    }
-
-    // Обновляем текст версии
-    const newVersionText = `v${version}`;
-
-    // Загружаем шрифт перед изменением текста
-    figma.loadFontAsync(versionLayer.fontName as FontName).then(() => {
-      versionLayer.characters = newVersionText;
-      console.log(`Updated version to "${newVersionText}" in Heading/Version layer`);
-    }).catch(error => {
-      console.error('Error loading font:', error);
-    });
 
   } catch (error) {
     console.error('Error updating version on documentation page:', error);
