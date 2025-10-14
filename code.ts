@@ -383,7 +383,7 @@ interface ChangeLogEntry {
 }
 
 // Получить данные компонента из shared plugin data
-function getComponentData(component: ComponentSetNode | ComponentNode): {
+function getComponentData(component: ComponentSetNode | ComponentNode | InstanceNode): {
   webComponent: string | null;
   figmaComponentVersion: string | null;
   lastModified: string | null;
@@ -410,7 +410,7 @@ function getComponentData(component: ComponentSetNode | ComponentNode): {
 
 // Сохранить данные компонента в shared plugin data
 function setComponentData(
-  component: ComponentSetNode | ComponentNode,
+  component: ComponentSetNode | ComponentNode | InstanceNode,
   webComponent: string,
   figmaComponentVersion: string,
   description?: string
@@ -476,7 +476,12 @@ function setComponentData(
 }
 
 // Обновить описание компонента с версией
-function updateComponentDescription(component: ComponentSetNode | ComponentNode, version: string): void {
+function updateComponentDescription(component: ComponentSetNode | ComponentNode | InstanceNode, version: string): void {
+  // Instances don't have a description property, so we skip this for instances
+  if (component.type === 'INSTANCE') {
+    return;
+  }
+
   const currentDescription = component.description || '';
 
   // Удаляем старую версию из описания (если есть)
@@ -636,7 +641,7 @@ function updateVersionOnDocumentationPage(webComponentName: string, version: str
 }
 
 // Проверяем выбранный элемент
-function checkSelection(): ComponentSetNode | ComponentNode | null {
+function checkSelection(): ComponentSetNode | ComponentNode | InstanceNode | null {
   const selection = figma.currentPage.selection;
 
   if (selection.length !== 1) {
@@ -644,22 +649,33 @@ function checkSelection(): ComponentSetNode | ComponentNode | null {
   }
 
   const selectedNode = selection[0];
-  if (selectedNode.type !== 'COMPONENT_SET' && selectedNode.type !== 'COMPONENT') {
+  if (selectedNode.type !== 'COMPONENT_SET' && selectedNode.type !== 'COMPONENT' && selectedNode.type !== 'INSTANCE') {
     return null;
   }
 
-  return selectedNode as ComponentSetNode | ComponentNode;
+  return selectedNode as ComponentSetNode | ComponentNode | InstanceNode;
 }
 
 // Показываем UI
 figma.showUI(__html__, { width: 320, height: 520 });
 
 // Функция для отправки данных в UI
-function sendComponentDataToUI() {
+async function sendComponentDataToUI() {
   const component = checkSelection();
   if (component) {
     const componentData = getComponentData(component);
-    const mapping = findWebComponent(component.name);
+
+    // Для инстанса пробуем найти mapping по имени инстанса, затем по имени главного компонента
+    let componentNameForMapping = component.name;
+    let mapping = findWebComponent(componentNameForMapping);
+
+    if (component.type === 'INSTANCE' && !mapping) {
+      const mainComponent = await component.getMainComponentAsync();
+      if (mainComponent) {
+        componentNameForMapping = mainComponent.name;
+        mapping = findWebComponent(componentNameForMapping);
+      }
+    }
 
     // Проверяем имя текущего пользователя для показа Clear action
     const currentUser = figma.currentUser;
@@ -677,7 +693,7 @@ function sendComponentDataToUI() {
   } else {
     figma.ui.postMessage({
       type: 'error',
-      message: 'Выбери компонент или компонент сет для работы с плагином'
+      message: 'Выбери компонент, компонент сет или инстанс для работы с плагином'
     });
   }
 }
@@ -694,10 +710,10 @@ figma.on('selectionchange', () => {
 });
 
 // Обработка сообщений от UI
-figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: string, description?: string}) => {
+figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?: string, description?: string}) => {
   if (msg.type === 'confirm-selection-change') {
     // UI подтвердил переключение - отправляем новые данные
-    sendComponentDataToUI();
+    await sendComponentDataToUI();
   }
 
   if (msg.type === 'set-version' && msg.version) {
@@ -713,8 +729,19 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
       return;
     }
 
+    // Для инстанса пробуем найти mapping по имени инстанса, затем по имени главного компонента
+    let componentNameForMapping = component.name;
+    let mapping = findWebComponent(componentNameForMapping);
+
+    if (component.type === 'INSTANCE' && !mapping) {
+      const mainComponent = await component.getMainComponentAsync();
+      if (mainComponent) {
+        componentNameForMapping = mainComponent.name;
+        mapping = findWebComponent(componentNameForMapping);
+      }
+    }
+
     // Получаем webComponent
-    const mapping = findWebComponent(component.name);
     const webComponent = msg.webComponent || mapping?.webComponent;
 
     if (!webComponent) {
@@ -726,38 +753,52 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
     }
 
     try {
-      // Находим все связанные компоненты из того же figmaComponentList
-      let relatedComponents: (ComponentSetNode | ComponentNode)[] = [component];
-
-      if (mapping && mapping.figmaComponentList.length > 1) {
-        // Ищем все компоненты из этого списка на текущей странице
-        relatedComponents = findRelatedComponents(mapping.figmaComponentList);
-      }
-
-      // Обновляем все связанные компоненты
-      for (const relatedComponent of relatedComponents) {
+      // Для instances мы обновляем только сам instance
+      if (component.type === 'INSTANCE') {
         // Сохраняем данные в shared plugin data
-        setComponentData(relatedComponent, webComponent, msg.version, msg.description);
+        setComponentData(component, webComponent, msg.version, msg.description);
 
-        // Обновляем описание
-        updateComponentDescription(relatedComponent, msg.version);
-      }
+        figma.notify(`Версия ${msg.version} установлена для инстанса "${component.name}"`);
 
-      // Обновляем версию на странице документации
-      updateVersionOnDocumentationPage(webComponent, msg.version, msg.description);
-
-      // Показываем уведомление с количеством обновлённых компонентов
-      if (relatedComponents.length > 1) {
-        figma.notify(`Версия ${msg.version} установлена для ${relatedComponents.length} компонентов`);
+        // Отправляем сигнал успеха в UI
+        figma.ui.postMessage({
+          type: 'success',
+          message: `Версия ${msg.version} успешно установлена`
+        });
       } else {
-        figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}"`);
-      }
+        // Для компонентов находим все связанные компоненты из того же figmaComponentList
+        let relatedComponents: (ComponentSetNode | ComponentNode)[] = [component];
 
-      // Отправляем сигнал успеха в UI
-      figma.ui.postMessage({
-        type: 'success',
-        message: `Версия ${msg.version} успешно установлена`
-      });
+        if (mapping && mapping.figmaComponentList.length > 1) {
+          // Ищем все компоненты из этого списка на текущей странице
+          relatedComponents = findRelatedComponents(mapping.figmaComponentList);
+        }
+
+        // Обновляем все связанные компоненты
+        for (const relatedComponent of relatedComponents) {
+          // Сохраняем данные в shared plugin data
+          setComponentData(relatedComponent, webComponent, msg.version, msg.description);
+
+          // Обновляем описание
+          updateComponentDescription(relatedComponent, msg.version);
+        }
+
+        // Обновляем версию на странице документации
+        updateVersionOnDocumentationPage(webComponent, msg.version, msg.description);
+
+        // Показываем уведомление с количеством обновлённых компонентов
+        if (relatedComponents.length > 1) {
+          figma.notify(`Версия ${msg.version} установлена для ${relatedComponents.length} компонентов`);
+        } else {
+          figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}"`);
+        }
+
+        // Отправляем сигнал успеха в UI
+        figma.ui.postMessage({
+          type: 'success',
+          message: `Версия ${msg.version} успешно установлена`
+        });
+      }
 
     } catch (error) {
       console.error('Error saving version:', error);
@@ -806,13 +847,16 @@ figma.ui.onmessage = (msg: {type: string, version?: string, webComponent?: strin
         component.setSharedPluginData(PLUGIN_ID, 'version', '');
       }
 
-      // Удаляем версию из описания
-      const currentDescription = component.description || '';
-      const versionPattern = /\n*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
-      const descriptionWithoutVersion = currentDescription.replace(versionPattern, '').trim();
-      component.description = descriptionWithoutVersion;
+      // Удаляем версию из описания (только для компонентов, не для инстансов)
+      if (component.type !== 'INSTANCE') {
+        const currentDescription = component.description || '';
+        const versionPattern = /\n*v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/;
+        const descriptionWithoutVersion = currentDescription.replace(versionPattern, '').trim();
+        component.description = descriptionWithoutVersion;
+      }
 
-      figma.notify(`Данные версии очищены для компонента "${component.name}"`);
+      const nodeType = component.type === 'INSTANCE' ? 'инстанса' : 'компонента';
+      figma.notify(`Данные версии очищены для ${nodeType} "${component.name}"`);
       figma.closePlugin();
 
     } catch (error) {
