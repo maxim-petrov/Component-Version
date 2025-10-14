@@ -609,11 +609,14 @@
         // Set initialVersion to the actual version in the fields (after parseVersion or setting defaults)
         initialVersion = getCurrentVersion();
 
+        // Always show web component info
+        document.getElementById('web-component-info').style.display = 'block';
         if (webComponent) {
           document.getElementById('web-component').textContent = webComponent;
-          document.getElementById('web-component-info').style.display = 'block';
+          document.getElementById('web-component').style.fontStyle = 'normal';
         } else {
-          document.getElementById('web-component-info').style.display = 'none';
+          document.getElementById('web-component').textContent = 'Компонент не найден';
+          document.getElementById('web-component').style.fontStyle = 'italic';
         }
 
         // Don't show the saved description - always keep it blank
