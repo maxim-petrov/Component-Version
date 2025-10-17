@@ -875,6 +875,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       // Очищаем shared plugin data
       component.setSharedPluginData(PLUGIN_ID, 'webComponent', '');
       component.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', '');
+      component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion', '');
       component.setSharedPluginData(PLUGIN_ID, 'lastModified', '');
       component.setSharedPluginData(PLUGIN_ID, 'author', '');
       component.setSharedPluginData(PLUGIN_ID, 'changeLog', '');
@@ -898,7 +899,6 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
 
       const nodeType = component.type === 'INSTANCE' ? 'инстанса' : 'компонента';
       figma.notify(`Данные версии очищены для ${nodeType} "${component.name}"`);
-      figma.closePlugin();
 
     } catch (error) {
       figma.ui.postMessage({
