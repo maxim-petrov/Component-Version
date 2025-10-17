@@ -41,323 +41,325 @@ const COMPONENT_MAPPING = [
   },    
   {
     "webComponent": "CodeInput",
-    "figmaComponentList": ["Code input", "Code input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Code input", "Code input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SearchArea",
-    "figmaComponentList": ["Search area", "Search area inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Search area", "Search area inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "CurrencyInput",
-    "figmaComponentList": ["Number Input", "Number Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DateInput",
-    "figmaComponentList": ["DataPicker Input", "DataPicker Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["DataPicker Input", "DataPicker Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "FormField",
-    "figmaComponentList": ["Custom Input", "Custom Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Custom Input", "Custom Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Input",
-    "figmaComponentList": ["Input", "Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Input", "Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "MaskedInput",
-    "figmaComponentList": ["Masked Input", "Masked Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Masked Input", "Masked Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "NumberInput",
-    "figmaComponentList": ["Number Input", "Number Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "PasswordInput",
-    "figmaComponentList": ["Password Input", "Password Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Password Input", "Password Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "PhoneInput",
-    "figmaComponentList": ["Phone Input", "Phone Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Phone Input", "Phone Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SearchBox",
-    "figmaComponentList": ["Search box", "Search box Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Search box", "Search box Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Slider",
-    "figmaComponentList": ["Slider", "Slider Input", "Slider Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Slider", "Slider Input", "Slider Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SquareMetersInput",
-    "figmaComponentList": ["Number Input", "Number Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Textarea",
-    "figmaComponentList": ["Text area", "Text area Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Text area", "Text area Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "TimePicker",
-    "figmaComponentList": ["Time picker", "Time input", "Time input range"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Time picker", "Time input", "Time input range"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Checkbox",
-    "figmaComponentList": ["Checkbox"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Checkbox"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DatePicker",
-    "figmaComponentList": ["Datepicker", "DataRange Input", "DataRange Input Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Datepicker", "DataRange Input", "DataRange Input Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DropdownButton",
-    "figmaComponentList": ["Dropdown button", "Dropdown button Secondary", "Dropdown button Transparrent"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Dropdown button", "Dropdown button Secondary", "Dropdown button Transparrent"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DropdownMenu",
-    "figmaComponentList": [],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": [],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DropdownSelect",
-    "figmaComponentList": ["Dropdown", "Dropdown Inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Dropdown", "Dropdown Inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "FileUploader",
-    "figmaComponentList": ["Drop-area", "File icon", "Files card", "Files photo", "Files row"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Drop-area", "File icon", "Files card", "Files photo", "Files row"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "ListBox",
-    "figmaComponentList": ["List box", "Multiselect list box"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["List box", "Multiselect list box"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "ListCell",
-    "figmaComponentList": ["ListCell"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["ListCell"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "MultipleButtonSelect",
-    "figmaComponentList": ["Select buttons"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Select buttons"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "MultiSelect",
-    "figmaComponentList": ["MultiSelect v2"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["MultiSelect v2"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Radio",
-    "figmaComponentList": ["Radio"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Radio"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SingleButtonSelect",
-    "figmaComponentList": ["Segmented control"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Segmented control"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Switch",
-    "figmaComponentList": ["Switch"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Switch"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Breadcrumbs",
-    "figmaComponentList": ["Breadcrumb"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Breadcrumb"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Link",
-    "figmaComponentList": ["Link"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Link"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Pagination",
-    "figmaComponentList": ["Pagination"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Pagination"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "ProgressBar",
-    "figmaComponentList": ["ProgressBar v2"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["ProgressBar v2"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Stepper",
-    "figmaComponentList": ["Horizontal stepper", "Vertical stepper"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Horizontal stepper", "Vertical stepper"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Table",
-    "figmaComponentList": ["Table body item", "Table header item", "Table footer item"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Table body item", "Table header item", "Table footer item"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Tabs",
-    "figmaComponentList": ["PrimaryTabsHorizontal", "AlternativeTabsHorizontal"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["PrimaryTabsHorizontal", "AlternativeTabsHorizontal"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SideMenu",
-    "figmaComponentList": ["Menu", "Menu Item (1-4 lvl)", "Menu Item (1-2 lvl)", "Menu item (1-2 lvl)_inverce"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Menu", "Menu Item (1-4 lvl)", "Menu Item (1-2 lvl)", "Menu item (1-2 lvl)_inverce"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "NavBar",
-    "figmaComponentList": ["Navbar"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Navbar"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Accordion",
-    "figmaComponentList": ["Accordion Group v2", "AccordionRow v2"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Accordion Group v2", "AccordionRow v2"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Avatar",
-    "figmaComponentList": ["Avatar"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Avatar"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Badge",
-    "figmaComponentList": ["Badge", "Tag", "Dots", "Counter", "Tag Counter", "Tag line", "Transparent Badge"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Badge", "Tag", "Dots", "Counter", "Tag Counter", "Tag line", "Transparent Badge"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Box",
-    "figmaComponentList": ["Box"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Box"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Cards",
-    "figmaComponentList": ["Select card", "Navigation card", "Banner", "Info card"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Select card", "Navigation card", "Banner", "Info card"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Chips",
-    "figmaComponentList": ["Chip group"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Chip group"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Spoiler",
-    "figmaComponentList": ["Spoiler Web", "Spoiler Inline Web"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Spoiler Web", "Spoiler Inline Web"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Gallery",
-    "figmaComponentList": ["ImageGallery_v4", "Gallery Mortgage banner"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["ImageGallery_v4", "Gallery Mortgage banner"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "GalleryAlt",
-    "figmaComponentList": [],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": [],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "GallerySlider",
-    "figmaComponentList": ["GallerySlider_v2"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["GallerySlider_v2"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "GalleryView",
-    "figmaComponentList": ["Gallery view", "Gallery block"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Gallery view", "Gallery block"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Alert",
-    "figmaComponentList": ["Alert"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Alert"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "BottomSheet",
-    "figmaComponentList": ["Bottom Sheet"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Bottom Sheet"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "EmptyScreen",
-    "figmaComponentList": ["Empty screen (Empty Block)"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Empty screen (Empty Block)"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Hint",
-    "figmaComponentList": ["Hint 180px", "Hint 180px_inverse", "Hint 280px", "Hint 280px_inverse", "Hint 380px", "Hint 380px_inverse"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Hint 180px", "Hint 180px_inverse", "Hint 280px", "Hint 280px_inverse", "Hint 380px", "Hint 380px_inverse"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Tooltip",
-    "figmaComponentList": ["Tooltip"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Tooltip"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Loader",
-    "figmaComponentList": ["Loader"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Loader"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Modal",
-    "figmaComponentList": ["Modal v2"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Modal v2"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Drawer",
-    "figmaComponentList": ["Drawer", "Drawer_Adaptive"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Drawer", "Drawer_Adaptive"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Notification",
-    "figmaComponentList": ["Notification"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Notification"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Onboarding",
-    "figmaComponentList": ["Onboarding card"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Onboarding card"],
+    "figmaWebComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Skeleton",
-    "figmaComponentList": ["Skeleton"],
-    "figmaComponentVersion": "1.0.0"
+    "figmaWebComponentList": ["Skeleton"],
+    "figmaWebComponentVersion": "1.0.0"
   }
 ];
 
 interface ComponentMapping {
   webComponent: string;
-  figmaComponentList: string[];
-  figmaComponentVersion: string;
+  figmaWebComponentList: string[];
+  figmaWebComponentVersion: string;
+  figmaWebComponentURL?: string;
+  figmaMobileComponentURL?: string;
 }
 
 // Найти соответствующий webComponent по имени компонента Figma
 function findWebComponent(figmaComponentName: string): ComponentMapping | null {
   return COMPONENT_MAPPING.find(mapping =>
-    mapping.figmaComponentList.some(name => name === figmaComponentName)
+    mapping.figmaWebComponentList.some(name => name === figmaComponentName)
   ) || null;
 }
 
 // Найти все компоненты на текущей странице по списку имён
-function findRelatedComponents(figmaComponentList: string[]): (ComponentSetNode | ComponentNode)[] {
+function findRelatedComponents(figmaWebComponentList: string[]): (ComponentSetNode | ComponentNode)[] {
   const allComponents: (ComponentSetNode | ComponentNode)[] = [];
 
   // Рекурсивная функция для поиска компонентов
   function traverse(node: BaseNode) {
     if (node.type === 'COMPONENT_SET' || node.type === 'COMPONENT') {
       // Проверяем точное совпадение имени компонента с именами из списка
-      const matchesName = figmaComponentList.some(name => node.name === name);
+      const matchesName = figmaWebComponentList.some(name => node.name === name);
       if (matchesName) {
         allComponents.push(node as ComponentSetNode | ComponentNode);
       }
@@ -399,12 +401,16 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
   changeLog: ChangeLogEntry[];
   currentDescription: string | null;
   author: string | null;
+  figmaWebComponentURL: string | null;
+  figmaMobileComponentURL: string | null;
 } {
   const webComponent = component.getSharedPluginData(PLUGIN_ID, 'webComponent') || null;
   const figmaComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaComponentVersion') || null;
   const lastModified = component.getSharedPluginData(PLUGIN_ID, 'lastModified') || null;
   const currentDescription = component.getSharedPluginData(PLUGIN_ID, 'description') || null;
   const author = component.getSharedPluginData(PLUGIN_ID, 'author') || null;
+  const figmaWebComponentURL = component.getSharedPluginData(PLUGIN_ID, 'figmaWebComponentURL') || null;
+  const figmaMobileComponentURL = component.getSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL') || null;
 
   const changeLogStr = component.getSharedPluginData(PLUGIN_ID, 'changeLog') || '[]';
   let changeLog: ChangeLogEntry[] = [];
@@ -414,7 +420,7 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
     changeLog = [];
   }
 
-  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription, author };
+  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription, author, figmaWebComponentURL, figmaMobileComponentURL };
 }
 
 // Сохранить данные компонента в shared plugin data
@@ -422,7 +428,9 @@ function setComponentData(
   component: ComponentSetNode | ComponentNode | InstanceNode,
   webComponent: string,
   figmaComponentVersion: string,
-  description?: string
+  description?: string,
+  figmaWebComponentURL?: string,
+  figmaMobileComponentURL?: string
 ): void {
   try {
     // Удаляем старое поле 'version' если оно есть
@@ -478,6 +486,14 @@ function setComponentData(
     const changeLogStr = JSON.stringify(changeLog);
     component.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
     component.setSharedPluginData(PLUGIN_ID, 'description', description || '');
+
+    // Сохраняем URL'ы компонентов, если они переданы
+    if (figmaWebComponentURL) {
+      component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentURL', figmaWebComponentURL);
+    }
+    if (figmaMobileComponentURL) {
+      component.setSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL', figmaMobileComponentURL);
+    }
   } catch (error) {
     console.error('Error in setComponentData:', error);
     throw error;
@@ -694,7 +710,7 @@ async function sendComponentDataToUI() {
       type: 'init',
       componentName: component.name,
       webComponent: componentData.webComponent || mapping?.webComponent || null,
-      figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaComponentVersion || null,
+      figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaWebComponentVersion || null,
       currentDescription: componentData.currentDescription || '',
       hasChangeLog: componentData.changeLog.length > 0,
       canClear: canClear
@@ -765,7 +781,14 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       // Для instances мы обновляем только сам instance
       if (component.type === 'INSTANCE') {
         // Сохраняем данные в shared plugin data
-        setComponentData(component, webComponent, msg.version, msg.description);
+        setComponentData(
+          component,
+          webComponent,
+          msg.version,
+          msg.description,
+          mapping?.figmaWebComponentURL,
+          mapping?.figmaMobileComponentURL
+        );
 
         figma.notify(`Версия ${msg.version} установлена для инстанса "${component.name}"`);
 
@@ -775,18 +798,25 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
           message: `Версия ${msg.version} успешно установлена`
         });
       } else {
-        // Для компонентов находим все связанные компоненты из того же figmaComponentList
+        // Для компонентов находим все связанные компоненты из того же figmaWebComponentList
         let relatedComponents: (ComponentSetNode | ComponentNode)[] = [component];
 
-        if (mapping && mapping.figmaComponentList.length > 1) {
+        if (mapping && mapping.figmaWebComponentList.length > 1) {
           // Ищем все компоненты из этого списка на текущей странице
-          relatedComponents = findRelatedComponents(mapping.figmaComponentList);
+          relatedComponents = findRelatedComponents(mapping.figmaWebComponentList);
         }
 
         // Обновляем все связанные компоненты
         for (const relatedComponent of relatedComponents) {
           // Сохраняем данные в shared plugin data
-          setComponentData(relatedComponent, webComponent, msg.version, msg.description);
+          setComponentData(
+            relatedComponent,
+            webComponent,
+            msg.version,
+            msg.description,
+            mapping?.figmaWebComponentURL,
+            mapping?.figmaMobileComponentURL
+          );
 
           // Обновляем описание
           updateComponentDescription(relatedComponent, msg.version);
@@ -849,6 +879,8 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       component.setSharedPluginData(PLUGIN_ID, 'author', '');
       component.setSharedPluginData(PLUGIN_ID, 'changeLog', '');
       component.setSharedPluginData(PLUGIN_ID, 'description', '');
+      component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentURL', '');
+      component.setSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL', '');
 
       // Удаляем старое поле 'version' если оно есть
       const oldVersion = component.getSharedPluginData(PLUGIN_ID, 'version');
