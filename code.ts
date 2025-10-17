@@ -6,30 +6,39 @@ const PLUGIN_ID = 'componentVersion';
 // Маппинг компонентов Figma на веб-компоненты
 const COMPONENT_MAPPING = [
   {
-    "webComponent": "Button",
-    "figmaComponentList": ["Button"],
-    "figmaComponentVersion": "1.0.0"
+      "webComponent": "Button",
+      "figmaWebComponentList": ["Button"],
+      "figmaWebComponentVersion": "1.0.0",
+      "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=172-114346&t=zSlkFU20ZI2Es2Hp-11",
+      "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2355-19484&t=VYrhNbTbxQlKDVsd-11"
   },
   {
-    "webComponent": "Fab",
-    "figmaComponentList": ["FAB"],
-    "figmaComponentVersion": "1.0.0"
+      "webComponent": "Fab",
+      "figmaWebComponentList": ["FAB"],
+      "figmaWebComponentVersion": "1.0.0",
+      "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=47-48199&t=zSlkFU20ZI2Es2Hp-11",
+      "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=19761-29126&t=VYrhNbTbxQlKDVsd-11"
   },
   {
-    "webComponent": "GosuslugiButton",
-    "figmaComponentList": ["Gosuslugi Button"],
-    "figmaComponentVersion": "1.0.0"
+      "webComponent": "GosuslugiButton",
+      "figmaWebComponentList": ["Gosuslugi Button"],
+      "figmaWebComponentVersion": "1.0.0",
+      "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=3826-48938&t=zSlkFU20ZI2Es2Hp-11",
+      "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2382-15570&t=VYrhNbTbxQlKDVsd-11"
   },
   {
-    "webComponent": "SbolButton",
-    "figmaComponentList": ["Sber ID Button"],
-    "figmaComponentVersion": "1.0.0"
+      "webComponent": "SbolButton",
+      "figmaWebComponentList": ["Sber ID Button"],
+      "figmaWebComponentVersion": "1.0.0",
+      "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=3826-48901&t=zSlkFU20ZI2Es2Hp-11",
+      "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2382-6465&t=VYrhNbTbxQlKDVsd-11"
   },
   {
-    "webComponent": "AppStoreBadge",
-    "figmaComponentList": ["App store badge"],
-    "figmaComponentVersion": "1.0.0"
-  },
+      "webComponent": "AppStoreBadge",
+      "figmaWebComponentList": ["App store badge"],
+      "figmaWebComponentVersion": "1.0.0",
+      "figmaWebComponentURL": "https://www.figma.com/design/4i82h3PFfG54ikPqUqgGwj/%E2%9A%AB%EF%B8%8F--RS--%E2%80%A2-App-Store-Badges?node-id=4001-11108&p=f&t=JgAL8HIWOgFpSDvx-11",
+  },    
   {
     "webComponent": "CodeInput",
     "figmaComponentList": ["Code input", "Code input Inverse"],
