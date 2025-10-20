@@ -522,16 +522,19 @@ function updateComponentDescription(component: ComponentSetNode | ComponentNode 
   component.description = newDescription;
 }
 
-// Обновить версию в слое "Heading/Version" на странице 432-7678
-function updateVersionOnDocumentationPage(webComponentName: string, version: string, description?: string): void {
+// Обновить версию в слое "Heading/Version" на странице 56471:6604
+async function updateVersionOnDocumentationPage(webComponentName: string, version: string, description?: string): Promise<void> {
   try {
-    // Ищем страницу с nodeId 432-7678
-    const targetPage = figma.root.children.find(page => page.id === '432:7678');
+    // Ищем страницу с nodeId 56471:6604
+    const targetPage = figma.root.children.find(page => page.id === '56471:6604');
 
     if (!targetPage) {
-      console.log('Page with id 432:7678 not found');
+      console.log('Page with id 56471:6604 not found');
       return;
     }
+
+    // Загружаем страницу перед доступом к children
+    await targetPage.loadAsync();
 
     // Ищем top-level auto-layout слой с именем webComponentName
     let targetFrame: SceneNode | null = null;
@@ -543,7 +546,7 @@ function updateVersionOnDocumentationPage(webComponentName: string, version: str
     }
 
     if (!targetFrame) {
-      console.log(`Auto-layout frame with name "${webComponentName}" not found on page 432:7678`);
+      console.log(`Auto-layout frame with name "${webComponentName}" not found on page 56471:6604`);
       return;
     }
 
@@ -823,7 +826,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         }
 
         // Обновляем версию на странице документации
-        updateVersionOnDocumentationPage(webComponent, msg.version, msg.description);
+        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description);
 
         // Показываем уведомление с количеством обновлённых компонентов
         if (relatedComponents.length > 1) {
