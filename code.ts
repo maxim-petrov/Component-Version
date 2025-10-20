@@ -387,7 +387,7 @@ function isValidSemver(version: string): boolean {
 
 // Интерфейс для записи в истории изменений
 interface ChangeLogEntry {
-  version: string;
+  figmaWebComponentVersion: string;
   timestamp: string;
   author: string;
   description?: string;
@@ -405,7 +405,7 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
   figmaMobileComponentURL: string | null;
 } {
   const webComponent = component.getSharedPluginData(PLUGIN_ID, 'webComponent') || null;
-  const figmaComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaComponentVersion') || null;
+  const figmaComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion') || null;
   const lastModified = component.getSharedPluginData(PLUGIN_ID, 'lastModified') || null;
   const currentDescription = component.getSharedPluginData(PLUGIN_ID, 'description') || null;
   const author = component.getSharedPluginData(PLUGIN_ID, 'author') || null;
@@ -465,7 +465,7 @@ function setComponentData(
     // Создаём новую запись в истории изменений
     const timestamp = new Date().toISOString();
     const newEntry: ChangeLogEntry = {
-      version: figmaComponentVersion,
+      figmaWebComponentVersion: figmaComponentVersion,
       timestamp: timestamp,
       author: authorName,
     };
@@ -479,7 +479,7 @@ function setComponentData(
 
     // Сохраняем данные
     component.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
-    component.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', figmaComponentVersion);
+    component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion', figmaComponentVersion);
     component.setSharedPluginData(PLUGIN_ID, 'lastModified', timestamp);
     component.setSharedPluginData(PLUGIN_ID, 'author', authorName);
 
@@ -614,7 +614,7 @@ function updateVersionOnDocumentationPage(webComponentName: string, version: str
 
       // Создаём новую запись в changelog
       const newEntry: ChangeLogEntry = {
-        version: version,
+        figmaWebComponentVersion: version,
         timestamp: timestamp,
         author: authorName,
       };
@@ -646,7 +646,7 @@ function updateVersionOnDocumentationPage(webComponentName: string, version: str
           const instance = child as InstanceNode;
 
           // Копируем все sharedPluginData
-          instance.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', version);
+          instance.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion', version);
           instance.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponentName);
           instance.setSharedPluginData(PLUGIN_ID, 'description', description || '');
           instance.setSharedPluginData(PLUGIN_ID, 'author', authorName);
@@ -874,7 +874,6 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
     try {
       // Очищаем shared plugin data
       component.setSharedPluginData(PLUGIN_ID, 'webComponent', '');
-      component.setSharedPluginData(PLUGIN_ID, 'figmaComponentVersion', '');
       component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion', '');
       component.setSharedPluginData(PLUGIN_ID, 'lastModified', '');
       component.setSharedPluginData(PLUGIN_ID, 'author', '');
