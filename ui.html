@@ -629,6 +629,11 @@
 
         // Validate version on init
         validateVersion();
+
+        // Focus on Patch field
+        setTimeout(() => {
+          focusField(2);
+        }, 100);
       }
 
       if (msg.type === 'selection-change-request') {
@@ -1086,11 +1091,6 @@
         }
       }
     });
-
-    // Фокус на поле Patch
-    setTimeout(() => {
-      focusField(2);
-    }, 100);
   </script>
 </body>
 </html>
