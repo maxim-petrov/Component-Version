@@ -777,7 +777,9 @@ function isValidSemver(version: string): boolean {
 
 // Интерфейс для записи в истории изменений
 interface ChangeLogEntry {
-  figmaWebComponentVersion: string;
+  figmaWebComponentVersion?: string;
+  figmaiOSComponentVersion?: string;
+  figmaAndroidComponentVersion?: string;
   timestamp: string;
   author: string;
   description?: string;
@@ -793,6 +795,8 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
   figmaAndroidComponentVersion: string | null;
   lastModified: string | null;
   changeLog: ChangeLogEntry[];
+  iOSchangeLog: ChangeLogEntry[];
+  androidChangeLog: ChangeLogEntry[];
   currentDescription: string | null;
   author: string | null;
   figmaWebComponentURL: string | null;
@@ -818,6 +822,22 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
     changeLog = [];
   }
 
+  const iOSchangeLogStr = component.getSharedPluginData(PLUGIN_ID, 'iOSchangeLog') || '[]';
+  let iOSchangeLog: ChangeLogEntry[] = [];
+  try {
+    iOSchangeLog = JSON.parse(iOSchangeLogStr);
+  } catch (e) {
+    iOSchangeLog = [];
+  }
+
+  const androidChangeLogStr = component.getSharedPluginData(PLUGIN_ID, 'androidChangeLog') || '[]';
+  let androidChangeLog: ChangeLogEntry[] = [];
+  try {
+    androidChangeLog = JSON.parse(androidChangeLogStr);
+  } catch (e) {
+    androidChangeLog = [];
+  }
+
   return {
     webComponent,
     iOSComponent,
@@ -827,6 +847,8 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
     figmaAndroidComponentVersion,
     lastModified,
     changeLog,
+    iOSchangeLog,
+    androidChangeLog,
     currentDescription,
     author,
     figmaWebComponentURL,
@@ -845,7 +867,8 @@ function setComponentData(
   iOSComponent?: string,
   androidComponent?: string,
   figmaiOSComponentVersion?: string,
-  figmaAndroidComponentVersion?: string
+  figmaAndroidComponentVersion?: string,
+  platform?: 'Web' | 'iOS' | 'Android'
 ): void {
   try {
     // Удаляем старое поле 'version' если оно есть
@@ -857,6 +880,8 @@ function setComponentData(
     // Получаем текущую историю изменений
     const componentData = getComponentData(component);
     const changeLog = componentData.changeLog;
+    const iOSchangeLog = componentData.iOSchangeLog;
+    const androidChangeLog = componentData.androidChangeLog;
 
     // Получаем автора из Figma API
     const currentUser = figma.currentUser;
@@ -880,17 +905,33 @@ function setComponentData(
     // Создаём новую запись в истории изменений
     const timestamp = new Date().toISOString();
     const newEntry: ChangeLogEntry = {
-      figmaWebComponentVersion: figmaComponentVersion,
       timestamp: timestamp,
       author: authorName,
     };
+
+    // Устанавливаем правильное поле версии в зависимости от платформы
+    if (platform === 'iOS') {
+      newEntry.figmaiOSComponentVersion = figmaiOSComponentVersion || figmaComponentVersion;
+    } else if (platform === 'Android') {
+      newEntry.figmaAndroidComponentVersion = figmaAndroidComponentVersion || figmaComponentVersion;
+    } else {
+      // Web или не указано
+      newEntry.figmaWebComponentVersion = figmaComponentVersion;
+    }
 
     if (description) {
       newEntry.description = description;
     }
 
-    // Добавляем новую запись в начало истории
-    changeLog.unshift(newEntry);
+    // Добавляем новую запись в соответствующую историю на основе платформы
+    if (platform === 'iOS') {
+      iOSchangeLog.unshift(newEntry);
+    } else if (platform === 'Android') {
+      androidChangeLog.unshift(newEntry);
+    } else {
+      // Web или не указано - используем основной changeLog
+      changeLog.unshift(newEntry);
+    }
 
     // Сохраняем данные
     component.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
@@ -900,6 +941,13 @@ function setComponentData(
 
     const changeLogStr = JSON.stringify(changeLog);
     component.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
+
+    const iOSchangeLogStr = JSON.stringify(iOSchangeLog);
+    component.setSharedPluginData(PLUGIN_ID, 'iOSchangeLog', iOSchangeLogStr);
+
+    const androidChangeLogStr = JSON.stringify(androidChangeLog);
+    component.setSharedPluginData(PLUGIN_ID, 'androidChangeLog', androidChangeLogStr);
+
     component.setSharedPluginData(PLUGIN_ID, 'description', description || '');
 
     // Сохраняем URL'ы компонентов, если они переданы
@@ -1049,7 +1097,7 @@ async function updateVersionOnDocumentationPage(
 
       const timestamp = new Date().toISOString();
 
-      // Создаём новую запись в changelog
+      // Создаём новую запись в changelog (документация всегда для Web)
       const newEntry: ChangeLogEntry = {
         figmaWebComponentVersion: version,
         timestamp: timestamp,
@@ -1169,6 +1217,11 @@ async function sendComponentDataToUI() {
       ? (componentData.figmaiOSComponentVersion || mapping?.figmaiOSComponentVersion || null)
       : (componentData.figmaComponentVersion || mapping?.figmaWebComponentVersion || null);
 
+    // Выбираем changelog в зависимости от платформы
+    const platformChangeLog = isMobilePage
+      ? componentData.iOSchangeLog
+      : componentData.changeLog;
+
     figma.ui.postMessage({
       type: 'init',
       componentName: component.name,
@@ -1177,7 +1230,7 @@ async function sendComponentDataToUI() {
       androidComponent: componentData.androidComponent || mapping?.androidComponent || null,
       figmaComponentVersion: platformVersion,
       currentDescription: componentData.currentDescription || '',
-      hasChangeLog: componentData.changeLog.length > 0,
+      hasChangeLog: platformChangeLog.length > 0,
       canClear: canClear,
       currentPlatform: currentPlatform,
       isMobilePage: isMobilePage
@@ -1259,6 +1312,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         const iOSVersion = isMobilePage ? msg.version : (mapping?.figmaiOSComponentVersion || currentData.figmaiOSComponentVersion);
 
         // Сохраняем данные в shared plugin data
+        const platformName = isMobilePage ? 'iOS' : 'Web';
         setComponentData(
           component,
           webComponent,
@@ -1269,10 +1323,10 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
           mapping?.iOSComponent,
           mapping?.androidComponent,
           iOSVersion || undefined,
-          mapping?.figmaAndroidComponentVersion || currentData.figmaAndroidComponentVersion || undefined
+          mapping?.figmaAndroidComponentVersion || currentData.figmaAndroidComponentVersion || undefined,
+          platformName as 'Web' | 'iOS' | 'Android'
         );
 
-        const platformName = isMobilePage ? 'iOS' : 'Web';
         figma.notify(`Версия ${msg.version} (${platformName}) установлена для инстанса "${component.name}"`);
 
         // Отправляем сигнал успеха в UI
@@ -1290,6 +1344,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         }
 
         // Обновляем все связанные компоненты
+        const platformName = isMobilePage ? 'iOS' : 'Web';
         for (const relatedComponent of relatedComponents) {
           // Получаем текущие данные компонента
           const currentData = getComponentData(relatedComponent);
@@ -1309,7 +1364,8 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
             mapping?.iOSComponent,
             mapping?.androidComponent,
             iOSVersion || undefined,
-            mapping?.figmaAndroidComponentVersion || currentData.figmaAndroidComponentVersion || undefined
+            mapping?.figmaAndroidComponentVersion || currentData.figmaAndroidComponentVersion || undefined,
+            platformName as 'Web' | 'iOS' | 'Android'
           );
 
           // Обновляем описание
@@ -1320,7 +1376,6 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, mapping);
 
         // Показываем уведомление с количеством обновлённых компонентов
-        const platformName = isMobilePage ? 'iOS' : 'Web';
         if (relatedComponents.length > 1) {
           figma.notify(`Версия ${msg.version} (${platformName}) установлена для ${relatedComponents.length} компонентов`);
         } else {
@@ -1350,9 +1405,19 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
 
     try {
       const componentData = getComponentData(component);
+
+      // Определяем текущую платформу
+      const currentPageId = figma.currentPage.id;
+      const isMobilePage = currentPageId === '33218:26629';
+
+      // Выбираем changelog в зависимости от платформы
+      const platformChangeLog = isMobilePage
+        ? componentData.iOSchangeLog
+        : componentData.changeLog;
+
       figma.ui.postMessage({
         type: 'change-log',
-        changeLog: componentData.changeLog
+        changeLog: platformChangeLog
       });
     } catch (error) {
       figma.ui.postMessage({
@@ -1373,6 +1438,8 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       component.setSharedPluginData(PLUGIN_ID, 'lastModified', '');
       component.setSharedPluginData(PLUGIN_ID, 'author', '');
       component.setSharedPluginData(PLUGIN_ID, 'changeLog', '');
+      component.setSharedPluginData(PLUGIN_ID, 'iOSchangeLog', '');
+      component.setSharedPluginData(PLUGIN_ID, 'androidChangeLog', '');
       component.setSharedPluginData(PLUGIN_ID, 'description', '');
       component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentURL', '');
       component.setSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL', '');

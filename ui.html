@@ -1101,7 +1101,9 @@
 
           const versionDiv = document.createElement('div');
           versionDiv.className = 'history-version';
-          versionDiv.textContent = `v${entry.figmaWebComponentVersion}`;
+          // Отображаем версию в зависимости от того, какое поле заполнено
+          const version = entry.figmaiOSComponentVersion || entry.figmaAndroidComponentVersion || entry.figmaWebComponentVersion;
+          versionDiv.textContent = `v${version}`;
           item.appendChild(versionDiv);
 
           const metaDiv = document.createElement('div');
