@@ -11,9 +11,9 @@ const COMPONENT_MAPPING = [
       "androidComponent": "Button",
       "figmaWebComponentList": ["Button"],
       "figmaWebComponentVersion": "1.0.0",
-      "figmaiOSComponentList": ["Button"],
+      "figmaiOSComponentList": ["Button "],
       "figmaiOSComponentVersion": "1.0.0",
-      "figmaAndroidComponentList": ["Button"],
+      "figmaAndroidComponentList": ["Button "],
       "figmaAndroidComponentVersion": "1.0.0",
       "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=172-114346&t=zSlkFU20ZI2Es2Hp-11",
       "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2355-19484&t=VYrhNbTbxQlKDVsd-11"
@@ -722,8 +722,14 @@ const COMPONENT_MAPPING = [
 
 interface ComponentMapping {
   webComponent: string;
+  iOSComponent?: string;
+  androidComponent?: string;
   figmaWebComponentList: string[];
   figmaWebComponentVersion: string;
+  figmaiOSComponentList?: string[];
+  figmaiOSComponentVersion?: string;
+  figmaAndroidComponentList?: string[];
+  figmaAndroidComponentVersion?: string;
   figmaWebComponentURL?: string;
   figmaMobileComponentURL?: string;
 }
@@ -780,7 +786,11 @@ interface ChangeLogEntry {
 // Получить данные компонента из shared plugin data
 function getComponentData(component: ComponentSetNode | ComponentNode | InstanceNode): {
   webComponent: string | null;
+  iOSComponent: string | null;
+  androidComponent: string | null;
   figmaComponentVersion: string | null;
+  figmaiOSComponentVersion: string | null;
+  figmaAndroidComponentVersion: string | null;
   lastModified: string | null;
   changeLog: ChangeLogEntry[];
   currentDescription: string | null;
@@ -789,7 +799,11 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
   figmaMobileComponentURL: string | null;
 } {
   const webComponent = component.getSharedPluginData(PLUGIN_ID, 'webComponent') || null;
+  const iOSComponent = component.getSharedPluginData(PLUGIN_ID, 'iOSComponent') || null;
+  const androidComponent = component.getSharedPluginData(PLUGIN_ID, 'androidComponent') || null;
   const figmaComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion') || null;
+  const figmaiOSComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaiOSComponentVersion') || null;
+  const figmaAndroidComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaAndroidComponentVersion') || null;
   const lastModified = component.getSharedPluginData(PLUGIN_ID, 'lastModified') || null;
   const currentDescription = component.getSharedPluginData(PLUGIN_ID, 'description') || null;
   const author = component.getSharedPluginData(PLUGIN_ID, 'author') || null;
@@ -804,7 +818,20 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
     changeLog = [];
   }
 
-  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription, author, figmaWebComponentURL, figmaMobileComponentURL };
+  return {
+    webComponent,
+    iOSComponent,
+    androidComponent,
+    figmaComponentVersion,
+    figmaiOSComponentVersion,
+    figmaAndroidComponentVersion,
+    lastModified,
+    changeLog,
+    currentDescription,
+    author,
+    figmaWebComponentURL,
+    figmaMobileComponentURL
+  };
 }
 
 // Сохранить данные компонента в shared plugin data
@@ -814,7 +841,11 @@ function setComponentData(
   figmaComponentVersion: string,
   description?: string,
   figmaWebComponentURL?: string,
-  figmaMobileComponentURL?: string
+  figmaMobileComponentURL?: string,
+  iOSComponent?: string,
+  androidComponent?: string,
+  figmaiOSComponentVersion?: string,
+  figmaAndroidComponentVersion?: string
 ): void {
   try {
     // Удаляем старое поле 'version' если оно есть
@@ -878,6 +909,20 @@ function setComponentData(
     if (figmaMobileComponentURL) {
       component.setSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL', figmaMobileComponentURL);
     }
+
+    // Сохраняем новые мобильные поля
+    if (iOSComponent) {
+      component.setSharedPluginData(PLUGIN_ID, 'iOSComponent', iOSComponent);
+    }
+    if (androidComponent) {
+      component.setSharedPluginData(PLUGIN_ID, 'androidComponent', androidComponent);
+    }
+    if (figmaiOSComponentVersion) {
+      component.setSharedPluginData(PLUGIN_ID, 'figmaiOSComponentVersion', figmaiOSComponentVersion);
+    }
+    if (figmaAndroidComponentVersion) {
+      component.setSharedPluginData(PLUGIN_ID, 'figmaAndroidComponentVersion', figmaAndroidComponentVersion);
+    }
   } catch (error) {
     console.error('Error in setComponentData:', error);
     throw error;
@@ -907,7 +952,12 @@ function updateComponentDescription(component: ComponentSetNode | ComponentNode 
 }
 
 // Обновить версию в слое "Heading/Version" на странице 56471:6604
-async function updateVersionOnDocumentationPage(webComponentName: string, version: string, description?: string): Promise<void> {
+async function updateVersionOnDocumentationPage(
+  webComponentName: string,
+  version: string,
+  description?: string,
+  mapping?: ComponentMapping | null
+): Promise<void> {
   try {
     // Ищем страницу с nodeId 56471:6604
     const targetPage = figma.root.children.find(page => page.id === '56471:6604');
@@ -1040,6 +1090,22 @@ async function updateVersionOnDocumentationPage(webComponentName: string, versio
           instance.setSharedPluginData(PLUGIN_ID, 'lastModified', timestamp);
           instance.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
 
+          // Сохраняем мобильные поля если mapping передан
+          if (mapping) {
+            if (mapping.iOSComponent) {
+              instance.setSharedPluginData(PLUGIN_ID, 'iOSComponent', mapping.iOSComponent);
+            }
+            if (mapping.androidComponent) {
+              instance.setSharedPluginData(PLUGIN_ID, 'androidComponent', mapping.androidComponent);
+            }
+            if (mapping.figmaiOSComponentVersion) {
+              instance.setSharedPluginData(PLUGIN_ID, 'figmaiOSComponentVersion', mapping.figmaiOSComponentVersion);
+            }
+            if (mapping.figmaAndroidComponentVersion) {
+              instance.setSharedPluginData(PLUGIN_ID, 'figmaAndroidComponentVersion', mapping.figmaAndroidComponentVersion);
+            }
+          }
+
           console.log(`Updated sharedPluginData for instance "${instance.name}"`);
         }
       }
@@ -1097,6 +1163,8 @@ async function sendComponentDataToUI() {
       type: 'init',
       componentName: component.name,
       webComponent: componentData.webComponent || mapping?.webComponent || null,
+      iOSComponent: componentData.iOSComponent || mapping?.iOSComponent || null,
+      androidComponent: componentData.androidComponent || mapping?.androidComponent || null,
       figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaWebComponentVersion || null,
       currentDescription: componentData.currentDescription || '',
       hasChangeLog: componentData.changeLog.length > 0,
@@ -1174,7 +1242,11 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
           msg.version,
           msg.description,
           mapping?.figmaWebComponentURL,
-          mapping?.figmaMobileComponentURL
+          mapping?.figmaMobileComponentURL,
+          mapping?.iOSComponent,
+          mapping?.androidComponent,
+          mapping?.figmaiOSComponentVersion,
+          mapping?.figmaAndroidComponentVersion
         );
 
         figma.notify(`Версия ${msg.version} установлена для инстанса "${component.name}"`);
@@ -1202,7 +1274,11 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
             msg.version,
             msg.description,
             mapping?.figmaWebComponentURL,
-            mapping?.figmaMobileComponentURL
+            mapping?.figmaMobileComponentURL,
+            mapping?.iOSComponent,
+            mapping?.androidComponent,
+            mapping?.figmaiOSComponentVersion,
+            mapping?.figmaAndroidComponentVersion
           );
 
           // Обновляем описание
@@ -1210,7 +1286,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         }
 
         // Обновляем версию на странице документации
-        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description);
+        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, mapping);
 
         // Показываем уведомление с количеством обновлённых компонентов
         if (relatedComponents.length > 1) {
@@ -1268,6 +1344,12 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       component.setSharedPluginData(PLUGIN_ID, 'description', '');
       component.setSharedPluginData(PLUGIN_ID, 'figmaWebComponentURL', '');
       component.setSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL', '');
+
+      // Очищаем новые мобильные поля
+      component.setSharedPluginData(PLUGIN_ID, 'iOSComponent', '');
+      component.setSharedPluginData(PLUGIN_ID, 'androidComponent', '');
+      component.setSharedPluginData(PLUGIN_ID, 'figmaiOSComponentVersion', '');
+      component.setSharedPluginData(PLUGIN_ID, 'figmaAndroidComponentVersion', '');
 
       // Удаляем старое поле 'version' если оно есть
       const oldVersion = component.getSharedPluginData(PLUGIN_ID, 'version');

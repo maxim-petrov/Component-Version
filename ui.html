@@ -501,6 +501,12 @@
     <div id="web-component-info" style="display: none; margin-top: 4px;">
       <strong>Название в Web:</strong> <span id="web-component"></span>
     </div>
+    <div id="ios-component-info" style="display: none; margin-top: 4px;">
+      <strong>Название в iOS:</strong> <span id="ios-component"></span>
+    </div>
+    <div id="android-component-info" style="display: none; margin-top: 4px;">
+      <strong>Название в Android:</strong> <span id="android-component"></span>
+    </div>
   </div>
 
   <div class="form-group">
@@ -559,6 +565,8 @@
   <script>
     let componentName = '';
     let webComponent = null;
+    let iOSComponent = null;
+    let androidComponent = null;
     let currentVersion = null;
     let hasChangeLog = false;
     const versionFields = ['major', 'minor', 'patch'];
@@ -580,6 +588,8 @@
 
         componentName = msg.componentName;
         webComponent = msg.webComponent;
+        iOSComponent = msg.iOSComponent || null;
+        androidComponent = msg.androidComponent || null;
         currentVersion = msg.figmaComponentVersion || null;
         hasChangeLog = msg.hasChangeLog || false;
 
@@ -617,6 +627,24 @@
         } else {
           document.getElementById('web-component').textContent = 'Компонент не найден';
           document.getElementById('web-component').style.fontStyle = 'italic';
+        }
+
+        // Show iOS component info
+        if (iOSComponent) {
+          document.getElementById('ios-component-info').style.display = 'block';
+          document.getElementById('ios-component').textContent = iOSComponent;
+          document.getElementById('ios-component').style.fontStyle = 'normal';
+        } else {
+          document.getElementById('ios-component-info').style.display = 'none';
+        }
+
+        // Show Android component info
+        if (androidComponent) {
+          document.getElementById('android-component-info').style.display = 'block';
+          document.getElementById('android-component').textContent = androidComponent;
+          document.getElementById('android-component').style.fontStyle = 'normal';
+        } else {
+          document.getElementById('android-component-info').style.display = 'none';
         }
 
         // Don't show the saved description - always keep it blank
