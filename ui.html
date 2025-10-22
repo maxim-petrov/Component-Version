@@ -474,6 +474,27 @@
     .plugin-content.hidden {
       display: none;
     }
+
+    .platform-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #0066cc;
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 8px;
+    }
+
+    .platform-badge.ios {
+      background: #007aff;
+    }
+
+    .platform-badge.web {
+      background: #0066cc;
+    }
   </style>
 </head>
 <body>
@@ -483,7 +504,10 @@
 
   <div id="plugin-content" class="plugin-content">
     <div class="header">
-      <h2>Версия компонента</h2>
+      <div style="display: flex; align-items: center;">
+        <h2>Версия компонента</h2>
+        <span id="platform-badge" class="platform-badge" style="display: none;"></span>
+      </div>
       <div class="menu-button" id="menu-button">
         ⋯
         <div class="dropdown-menu" id="dropdown-menu">
@@ -569,6 +593,8 @@
     let androidComponent = null;
     let currentVersion = null;
     let hasChangeLog = false;
+    let currentPlatform = 'Web';
+    let isMobilePage = false;
     const versionFields = ['major', 'minor', 'patch'];
     let currentFieldIndex = 0;
 
@@ -592,10 +618,18 @@
         androidComponent = msg.androidComponent || null;
         currentVersion = msg.figmaComponentVersion || null;
         hasChangeLog = msg.hasChangeLog || false;
+        currentPlatform = msg.currentPlatform || 'Web';
+        isMobilePage = msg.isMobilePage || false;
 
         // Reset unsaved changes tracking
         hasUnsavedChanges = false;
         initialDescription = ''; // Always empty since we clear the description field
+
+        // Update platform badge
+        const platformBadge = document.getElementById('platform-badge');
+        platformBadge.textContent = currentPlatform;
+        platformBadge.className = 'platform-badge ' + currentPlatform.toLowerCase();
+        platformBadge.style.display = 'inline-block';
 
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';

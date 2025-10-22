@@ -1159,16 +1159,28 @@ async function sendComponentDataToUI() {
     const currentUser = figma.currentUser;
     const canClear = currentUser?.name === 'Maxim Petrov';
 
+    // Определяем текущую платформу по ID страницы
+    const currentPageId = figma.currentPage.id;
+    const isMobilePage = currentPageId === '33218:26629';
+    const currentPlatform = isMobilePage ? 'iOS' : 'Web';
+
+    // Выбираем версию в зависимости от платформы
+    const platformVersion = isMobilePage
+      ? (componentData.figmaiOSComponentVersion || mapping?.figmaiOSComponentVersion || null)
+      : (componentData.figmaComponentVersion || mapping?.figmaWebComponentVersion || null);
+
     figma.ui.postMessage({
       type: 'init',
       componentName: component.name,
       webComponent: componentData.webComponent || mapping?.webComponent || null,
       iOSComponent: componentData.iOSComponent || mapping?.iOSComponent || null,
       androidComponent: componentData.androidComponent || mapping?.androidComponent || null,
-      figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaWebComponentVersion || null,
+      figmaComponentVersion: platformVersion,
       currentDescription: componentData.currentDescription || '',
       hasChangeLog: componentData.changeLog.length > 0,
-      canClear: canClear
+      canClear: canClear,
+      currentPlatform: currentPlatform,
+      isMobilePage: isMobilePage
     });
   } else {
     figma.ui.postMessage({
@@ -1209,6 +1221,10 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       return;
     }
 
+    // Определяем текущую платформу
+    const currentPageId = figma.currentPage.id;
+    const isMobilePage = currentPageId === '33218:26629';
+
     // Для инстанса пробуем найти mapping по имени инстанса, затем по имени главного компонента
     let componentNameForMapping = component.name;
     let mapping = findWebComponent(componentNameForMapping);
@@ -1235,21 +1251,29 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
     try {
       // Для instances мы обновляем только сам instance
       if (component.type === 'INSTANCE') {
+        // Получаем текущие данные компонента
+        const currentData = getComponentData(component);
+
+        // Определяем, какие версии сохранять
+        const webVersion = isMobilePage ? currentData.figmaComponentVersion : msg.version;
+        const iOSVersion = isMobilePage ? msg.version : (mapping?.figmaiOSComponentVersion || currentData.figmaiOSComponentVersion);
+
         // Сохраняем данные в shared plugin data
         setComponentData(
           component,
           webComponent,
-          msg.version,
+          webVersion || msg.version,
           msg.description,
           mapping?.figmaWebComponentURL,
           mapping?.figmaMobileComponentURL,
           mapping?.iOSComponent,
           mapping?.androidComponent,
-          mapping?.figmaiOSComponentVersion,
-          mapping?.figmaAndroidComponentVersion
+          iOSVersion || undefined,
+          mapping?.figmaAndroidComponentVersion || currentData.figmaAndroidComponentVersion || undefined
         );
 
-        figma.notify(`Версия ${msg.version} установлена для инстанса "${component.name}"`);
+        const platformName = isMobilePage ? 'iOS' : 'Web';
+        figma.notify(`Версия ${msg.version} (${platformName}) установлена для инстанса "${component.name}"`);
 
         // Отправляем сигнал успеха в UI
         figma.ui.postMessage({
@@ -1267,18 +1291,25 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
 
         // Обновляем все связанные компоненты
         for (const relatedComponent of relatedComponents) {
+          // Получаем текущие данные компонента
+          const currentData = getComponentData(relatedComponent);
+
+          // Определяем, какие версии сохранять
+          const webVersion = isMobilePage ? currentData.figmaComponentVersion : msg.version;
+          const iOSVersion = isMobilePage ? msg.version : (mapping?.figmaiOSComponentVersion || currentData.figmaiOSComponentVersion);
+
           // Сохраняем данные в shared plugin data
           setComponentData(
             relatedComponent,
             webComponent,
-            msg.version,
+            webVersion || msg.version,
             msg.description,
             mapping?.figmaWebComponentURL,
             mapping?.figmaMobileComponentURL,
             mapping?.iOSComponent,
             mapping?.androidComponent,
-            mapping?.figmaiOSComponentVersion,
-            mapping?.figmaAndroidComponentVersion
+            iOSVersion || undefined,
+            mapping?.figmaAndroidComponentVersion || currentData.figmaAndroidComponentVersion || undefined
           );
 
           // Обновляем описание
@@ -1289,10 +1320,11 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, mapping);
 
         // Показываем уведомление с количеством обновлённых компонентов
+        const platformName = isMobilePage ? 'iOS' : 'Web';
         if (relatedComponents.length > 1) {
-          figma.notify(`Версия ${msg.version} установлена для ${relatedComponents.length} компонентов`);
+          figma.notify(`Версия ${msg.version} (${platformName}) установлена для ${relatedComponents.length} компонентов`);
         } else {
-          figma.notify(`Версия ${msg.version} установлена для компонента "${component.name}"`);
+          figma.notify(`Версия ${msg.version} (${platformName}) установлена для компонента "${component.name}"`);
         }
 
         // Отправляем сигнал успеха в UI
