@@ -7,332 +7,716 @@ const PLUGIN_ID = 'componentVersion';
 const COMPONENT_MAPPING = [
   {
       "webComponent": "Button",
+      "iOSComponent": "Button",
+      "androidComponent": "Button",
       "figmaWebComponentList": ["Button"],
       "figmaWebComponentVersion": "1.0.0",
+      "figmaiOSComponentList": ["Button"],
+      "figmaiOSComponentVersion": "1.0.0",
+      "figmaAndroidComponentList": ["Button"],
+      "figmaAndroidComponentVersion": "1.0.0",
       "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=172-114346&t=zSlkFU20ZI2Es2Hp-11",
       "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2355-19484&t=VYrhNbTbxQlKDVsd-11"
   },
   {
       "webComponent": "Fab",
+      "iOSComponent": "Fab",
+      "androidComponent": "Fab",
       "figmaWebComponentList": ["FAB"],
       "figmaWebComponentVersion": "1.0.0",
+      "figmaiOSComponentList": ["FAB"],
+      "figmaiOSComponentVersion": "1.0.0",
+      "figmaAndroidComponentList": ["FAB"],
+      "figmaAndroidComponentVersion": "1.0.0",
       "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=47-48199&t=zSlkFU20ZI2Es2Hp-11",
       "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=19761-29126&t=VYrhNbTbxQlKDVsd-11"
   },
   {
       "webComponent": "GosuslugiButton",
+      "iOSComponent": "GosuslugiButton",
+      "androidComponent": "GosuslugiButton",
       "figmaWebComponentList": ["Gosuslugi Button"],
       "figmaWebComponentVersion": "1.0.0",
+      "figmaiOSComponentList": ["Gosuslugi Button"],
+      "figmaiOSComponentVersion": "1.0.0",
+      "figmaAndroidComponentList": ["Gosuslugi Button"],
+      "figmaAndroidComponentVersion": "1.0.0",
       "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=3826-48938&t=zSlkFU20ZI2Es2Hp-11",
       "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2382-15570&t=VYrhNbTbxQlKDVsd-11"
   },
   {
       "webComponent": "SbolButton",
+      "iOSComponent": "SbolButton",
+      "androidComponent": "SbolButton",
       "figmaWebComponentList": ["Sber ID Button"],
       "figmaWebComponentVersion": "1.0.0",
+      "figmaiOSComponentList": ["Sber ID Button"],
+      "figmaiOSComponentVersion": "1.0.0",
+      "figmaAndroidComponentList": ["Sber ID Button"],
+      "figmaAndroidComponentVersion": "1.0.0",
       "figmaWebComponentURL": "https://www.figma.com/design/ogbKiHJNdlxelIhOAhwc7t/%E2%9A%AB%EF%B8%8F--Web--%E2%80%A2-Components-2.0?node-id=3826-48901&t=zSlkFU20ZI2Es2Hp-11",
       "figmaMobileComponentURL": "https://www.figma.com/design/nYPOnnDhfjf88w8HADEOUh/%E2%9A%AB%EF%B8%8F--Mobile--%E2%80%A2-Components-2.0?node-id=2382-6465&t=VYrhNbTbxQlKDVsd-11"
   },
   {
       "webComponent": "AppStoreBadge",
+      "iOSComponent": "AppStoreBadge",
+      "androidComponent": "AppStoreBadge",
       "figmaWebComponentList": ["App store badge"],
       "figmaWebComponentVersion": "1.0.0",
+      "figmaiOSComponentList": ["App store badge"],
+      "figmaiOSComponentVersion": "1.0.0",
+      "figmaAndroidComponentList": ["App store badge"],
+      "figmaAndroidComponentVersion": "1.0.0",
       "figmaWebComponentURL": "https://www.figma.com/design/4i82h3PFfG54ikPqUqgGwj/%E2%9A%AB%EF%B8%8F--RS--%E2%80%A2-App-Store-Badges?node-id=4001-11108&p=f&t=JgAL8HIWOgFpSDvx-11",
   },    
   {
     "webComponent": "CodeInput",
+    "iOSComponent": "CodeInput",
+    "androidComponent": "CodeInput",
     "figmaWebComponentList": ["Code input", "Code input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Code input", "Code input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Code input", "Code input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SearchArea",
+    "iOSComponent": "SearchArea",
+    "androidComponent": "SearchArea",
     "figmaWebComponentList": ["Search area", "Search area inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Search area", "Search area inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Search area", "Search area inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "CurrencyInput",
+    "iOSComponent": "CurrencyInput",
+    "androidComponent": "CurrencyInput",
     "figmaWebComponentList": ["Number Input", "Number Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DateInput",
+    "iOSComponent": "DateInput",
+    "androidComponent": "DateInput",
     "figmaWebComponentList": ["DataPicker Input", "DataPicker Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["DataPicker Input", "DataPicker Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["DataPicker Input", "DataPicker Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "FormField",
+    "iOSComponent": "FormField",
+    "androidComponent": "FormField",
     "figmaWebComponentList": ["Custom Input", "Custom Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Custom Input", "Custom Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Custom Input", "Custom Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Input",
+    "iOSComponent": "Input",
+    "androidComponent": "Input",
     "figmaWebComponentList": ["Input", "Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Input", "Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Input", "Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "MaskedInput",
+    "iOSComponent": "MaskedInput",
+    "androidComponent": "MaskedInput",
     "figmaWebComponentList": ["Masked Input", "Masked Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Masked Input", "Masked Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Masked Input", "Masked Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "NumberInput",
+    "iOSComponent": "NumberInput",
+    "androidComponent": "NumberInput",
     "figmaWebComponentList": ["Number Input", "Number Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "PasswordInput",
+    "iOSComponent": "PasswordInput",
+    "androidComponent": "PasswordInput",
     "figmaWebComponentList": ["Password Input", "Password Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Password Input", "Password Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Password Input", "Password Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "PhoneInput",
+    "iOSComponent": "PhoneInput",
+    "androidComponent": "PhoneInput",
     "figmaWebComponentList": ["Phone Input", "Phone Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Phone Input", "Phone Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Phone Input", "Phone Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SearchBox",
+    "iOSComponent": "SearchBox",
+    "androidComponent": "SearchBox",
     "figmaWebComponentList": ["Search box", "Search box Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Search box", "Search box Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Search box", "Search box Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Slider",
+    "iOSComponent": "Slider",
+    "androidComponent": "Slider",
     "figmaWebComponentList": ["Slider", "Slider Input", "Slider Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Slider", "Slider Input", "Slider Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Slider", "Slider Input", "Slider Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SquareMetersInput",
+    "iOSComponent": "SquareMetersInput",
+    "androidComponent": "SquareMetersInput",
     "figmaWebComponentList": ["Number Input", "Number Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Number Input", "Number Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Textarea",
+    "iOSComponent": "Textarea",
+    "androidComponent": "Textarea",
     "figmaWebComponentList": ["Text area", "Text area Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Text area", "Text area Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Text area", "Text area Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "TimePicker",
+    "iOSComponent": "TimePicker",
+    "androidComponent": "TimePicker",
     "figmaWebComponentList": ["Time picker", "Time input", "Time input range"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Time picker", "Time input", "Time input range"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Time picker", "Time input", "Time input range"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Checkbox",
+    "iOSComponent": "Checkbox",
+    "androidComponent": "Checkbox",
     "figmaWebComponentList": ["Checkbox"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Checkbox"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Checkbox"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DatePicker",
+    "iOSComponent": "DatePicker",
+    "androidComponent": "DatePicker",
     "figmaWebComponentList": ["Datepicker", "DataRange Input", "DataRange Input Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Datepicker", "DataRange Input", "DataRange Input Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Datepicker", "DataRange Input", "DataRange Input Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DropdownButton",
+    "iOSComponent": "DropdownButton",
+    "androidComponent": "DropdownButton",
     "figmaWebComponentList": ["Dropdown button", "Dropdown button Secondary", "Dropdown button Transparrent"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Dropdown button", "Dropdown button Secondary", "Dropdown button Transparrent"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Dropdown button", "Dropdown button Secondary", "Dropdown button Transparrent"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DropdownMenu",
+    "iOSComponent": "DropdownMenu",
+    "androidComponent": "DropdownMenu",
     "figmaWebComponentList": [],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": [],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": [],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "DropdownSelect",
+    "iOSComponent": "DropdownSelect",
+    "androidComponent": "DropdownSelect",
     "figmaWebComponentList": ["Dropdown", "Dropdown Inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Dropdown", "Dropdown Inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Dropdown", "Dropdown Inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "FileUploader",
+    "iOSComponent": "FileUploader",
+    "androidComponent": "FileUploader",
     "figmaWebComponentList": ["Drop-area", "File icon", "Files card", "Files photo", "Files row"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Drop-area", "File icon", "Files card", "Files photo", "Files row"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Drop-area", "File icon", "Files card", "Files photo", "Files row"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "ListBox",
+    "iOSComponent": "ListBox",
+    "androidComponent": "ListBox",
     "figmaWebComponentList": ["List box", "Multiselect list box"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["List box", "Multiselect list box"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["List box", "Multiselect list box"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "ListCell",
+    "iOSComponent": "ListCell",
+    "androidComponent": "ListCell",
     "figmaWebComponentList": ["ListCell"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["ListCell"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["ListCell"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "MultipleButtonSelect",
+    "iOSComponent": "MultipleButtonSelect",
+    "androidComponent": "MultipleButtonSelect",
     "figmaWebComponentList": ["Select buttons"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Select buttons"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Select buttons"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "MultiSelect",
+    "iOSComponent": "MultiSelect",
+    "androidComponent": "MultiSelect",
     "figmaWebComponentList": ["MultiSelect v2"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["MultiSelect v2"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["MultiSelect v2"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Radio",
+    "iOSComponent": "Radio",
+    "androidComponent": "Radio",
     "figmaWebComponentList": ["Radio"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Radio"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Radio"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SingleButtonSelect",
+    "iOSComponent": "SingleButtonSelect",
+    "androidComponent": "SingleButtonSelect",
     "figmaWebComponentList": ["Segmented control"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Segmented control"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Segmented control"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Switch",
+    "iOSComponent": "Switch",
+    "androidComponent": "Switch",
     "figmaWebComponentList": ["Switch"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Switch"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Switch"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Breadcrumbs",
+    "iOSComponent": "Breadcrumbs",
+    "androidComponent": "Breadcrumbs",
     "figmaWebComponentList": ["Breadcrumb"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Breadcrumb"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Breadcrumb"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Link",
+    "iOSComponent": "Link",
+    "androidComponent": "Link",
     "figmaWebComponentList": ["Link"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Link"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Link"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Pagination",
+    "iOSComponent": "Pagination",
+    "androidComponent": "Pagination",
     "figmaWebComponentList": ["Pagination"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Pagination"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Pagination"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "ProgressBar",
+    "iOSComponent": "ProgressBar",
+    "androidComponent": "ProgressBar",
     "figmaWebComponentList": ["ProgressBar v2"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["ProgressBar v2"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["ProgressBar v2"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Stepper",
+    "iOSComponent": "Stepper",
+    "androidComponent": "Stepper",
     "figmaWebComponentList": ["Horizontal stepper", "Vertical stepper"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Horizontal stepper", "Vertical stepper"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Horizontal stepper", "Vertical stepper"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Table",
+    "iOSComponent": "Table",
+    "androidComponent": "Table",
     "figmaWebComponentList": ["Table body item", "Table header item", "Table footer item"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Table body item", "Table header item", "Table footer item"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Table body item", "Table header item", "Table footer item"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Tabs",
+    "iOSComponent": "Tabs",
+    "androidComponent": "Tabs",
     "figmaWebComponentList": ["PrimaryTabsHorizontal", "AlternativeTabsHorizontal"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["PrimaryTabsHorizontal", "AlternativeTabsHorizontal"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["PrimaryTabsHorizontal", "AlternativeTabsHorizontal"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "SideMenu",
+    "iOSComponent": "SideMenu",
+    "androidComponent": "SideMenu",
     "figmaWebComponentList": ["Menu", "Menu Item (1-4 lvl)", "Menu Item (1-2 lvl)", "Menu item (1-2 lvl)_inverce"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Menu", "Menu Item (1-4 lvl)", "Menu Item (1-2 lvl)", "Menu item (1-2 lvl)_inverce"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Menu", "Menu Item (1-4 lvl)", "Menu Item (1-2 lvl)", "Menu item (1-2 lvl)_inverce"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "NavBar",
+    "iOSComponent": "NavBar",
+    "androidComponent": "NavBar",
     "figmaWebComponentList": ["Navbar"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Navbar"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Navbar"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Accordion",
+    "iOSComponent": "Accordion",
+    "androidComponent": "Accordion",
     "figmaWebComponentList": ["Accordion Group v2", "AccordionRow v2"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Accordion Group v2", "AccordionRow v2"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Accordion Group v2", "AccordionRow v2"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Avatar",
+    "iOSComponent": "Avatar",
+    "androidComponent": "Avatar",
     "figmaWebComponentList": ["Avatar"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Avatar"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Avatar"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Badge",
+    "iOSComponent": "Badge",
+    "androidComponent": "Badge",
     "figmaWebComponentList": ["Badge", "Tag", "Dots", "Counter", "Tag Counter", "Tag line", "Transparent Badge"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Badge", "Tag", "Dots", "Counter", "Tag Counter", "Tag line", "Transparent Badge"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Badge", "Tag", "Dots", "Counter", "Tag Counter", "Tag line", "Transparent Badge"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Box",
+    "iOSComponent": "Box",
+    "androidComponent": "Box",
     "figmaWebComponentList": ["Box"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Box"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Box"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Cards",
+    "iOSComponent": "Cards",
+    "androidComponent": "Cards",
     "figmaWebComponentList": ["Select card", "Navigation card", "Banner", "Info card"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Select card", "Navigation card", "Banner", "Info card"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Select card", "Navigation card", "Banner", "Info card"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Chips",
+    "iOSComponent": "Chips",
+    "androidComponent": "Chips",
     "figmaWebComponentList": ["Chip group"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Chip group"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Chip group"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Spoiler",
+    "iOSComponent": "Spoiler",
+    "androidComponent": "Spoiler",
     "figmaWebComponentList": ["Spoiler Web", "Spoiler Inline Web"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Spoiler Web", "Spoiler Inline Web"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Spoiler Web", "Spoiler Inline Web"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Gallery",
+    "iOSComponent": "Gallery",
+    "androidComponent": "Gallery",
     "figmaWebComponentList": ["ImageGallery_v4", "Gallery Mortgage banner"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["ImageGallery_v4", "Gallery Mortgage banner"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["ImageGallery_v4", "Gallery Mortgage banner"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "GalleryAlt",
+    "iOSComponent": "GalleryAlt",
+    "androidComponent": "GalleryAlt",
     "figmaWebComponentList": [],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": [],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": [],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "GallerySlider",
+    "iOSComponent": "GallerySlider",
+    "androidComponent": "GallerySlider",
     "figmaWebComponentList": ["GallerySlider_v2"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["GallerySlider_v2"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["GallerySlider_v2"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "GalleryView",
+    "iOSComponent": "GalleryView",
+    "androidComponent": "GalleryView",
     "figmaWebComponentList": ["Gallery view", "Gallery block"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Gallery view", "Gallery block"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Gallery view", "Gallery block"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Alert",
+    "iOSComponent": "Alert",
+    "androidComponent": "Alert",
     "figmaWebComponentList": ["Alert"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Alert"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Alert"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "BottomSheet",
+    "iOSComponent": "BottomSheet",
+    "androidComponent": "BottomSheet",
     "figmaWebComponentList": ["Bottom Sheet"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Bottom Sheet"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Bottom Sheet"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "EmptyScreen",
+    "iOSComponent": "EmptyScreen",
+    "androidComponent": "EmptyScreen",
     "figmaWebComponentList": ["Empty screen (Empty Block)"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Empty screen (Empty Block)"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Empty screen (Empty Block)"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Hint",
+    "iOSComponent": "Hint",
+    "androidComponent": "Hint",
     "figmaWebComponentList": ["Hint 180px", "Hint 180px_inverse", "Hint 280px", "Hint 280px_inverse", "Hint 380px", "Hint 380px_inverse"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Hint 180px", "Hint 180px_inverse", "Hint 280px", "Hint 280px_inverse", "Hint 380px", "Hint 380px_inverse"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Hint 180px", "Hint 180px_inverse", "Hint 280px", "Hint 280px_inverse", "Hint 380px", "Hint 380px_inverse"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Tooltip",
+    "iOSComponent": "Tooltip",
+    "androidComponent": "Tooltip",
     "figmaWebComponentList": ["Tooltip"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Tooltip"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Tooltip"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Loader",
+    "iOSComponent": "Loader",
+    "androidComponent": "Loader",
     "figmaWebComponentList": ["Loader"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Loader"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Loader"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Modal",
+    "iOSComponent": "Modal",
+    "androidComponent": "Modal",
     "figmaWebComponentList": ["Modal v2"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Modal v2"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Modal v2"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Drawer",
+    "iOSComponent": "Drawer",
+    "androidComponent": "Drawer",
     "figmaWebComponentList": ["Drawer", "Drawer_Adaptive"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Drawer", "Drawer_Adaptive"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Drawer", "Drawer_Adaptive"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Notification",
+    "iOSComponent": "Notification",
+    "androidComponent": "Notification",
     "figmaWebComponentList": ["Notification"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Notification"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Notification"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Onboarding",
+    "iOSComponent": "Onboarding",
+    "androidComponent": "Onboarding",
     "figmaWebComponentList": ["Onboarding card"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Onboarding card"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Onboarding card"],
+    "figmaAndroidComponentVersion": "1.0.0"
   },
   {
     "webComponent": "Skeleton",
+    "iOSComponent": "Skeleton",
+    "androidComponent": "Skeleton",
     "figmaWebComponentList": ["Skeleton"],
-    "figmaWebComponentVersion": "1.0.0"
+    "figmaWebComponentVersion": "1.0.0",
+    "figmaiOSComponentList": ["Skeleton"],
+    "figmaiOSComponentVersion": "1.0.0",
+    "figmaAndroidComponentList": ["Skeleton"],
+    "figmaAndroidComponentVersion": "1.0.0"
   }
 ];
 
