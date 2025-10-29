@@ -558,7 +558,7 @@
 
   <script>
     let componentName = '';
-    let webComponent = null;
+    let mobileComponent = null;
     let currentVersion = null;
     let hasChangeLog = false;
     const versionFields = ['major', 'minor', 'patch'];
@@ -579,7 +579,7 @@
         document.getElementById('plugin-content').classList.remove('hidden');
 
         componentName = msg.componentName;
-        webComponent = msg.webComponent;
+        mobileComponent = msg.mobileComponent;
         currentVersion = msg.figmaComponentVersion || null;
         hasChangeLog = msg.hasChangeLog || false;
 
@@ -609,10 +609,10 @@
         // Set initialVersion to the actual version in the fields (after parseVersion or setting defaults)
         initialVersion = getCurrentVersion();
 
-        // Always show web component info
+        // Always show mobile component info
         document.getElementById('web-component-info').style.display = 'block';
-        if (webComponent) {
-          document.getElementById('web-component').textContent = webComponent;
+        if (mobileComponent) {
+          document.getElementById('web-component').textContent = mobileComponent;
           document.getElementById('web-component').style.fontStyle = 'normal';
         } else {
           document.getElementById('web-component').textContent = 'Компонент не найден';
@@ -937,7 +937,7 @@
         pluginMessage: {
           type: 'set-version',
           version: version,
-          webComponent: webComponent,
+          mobileComponent: mobileComponent,
           description: description || undefined
         }
       }, '*');
@@ -1039,7 +1039,7 @@
 
           const versionDiv = document.createElement('div');
           versionDiv.className = 'history-version';
-          versionDiv.textContent = `v${entry.figmaWebComponentVersion}`;
+          versionDiv.textContent = `v${entry.figmaMobileComponentVersion}`;
           item.appendChild(versionDiv);
 
           const metaDiv = document.createElement('div');
