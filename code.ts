@@ -521,8 +521,20 @@ function setComponentData(
       newEntry.jiraTaskURL = jiraTaskNumber;
     }
 
-    // Добавляем новую запись в начало истории
-    changeLog.unshift(newEntry);
+    // Проверяем, не существует ли уже такая же запись (предотвращаем дубликаты)
+    const isDuplicate = changeLog.some(entry => {
+      // Считаем дубликатом если версия, автор, jira и время совпадают (с точностью до 5 секунд)
+      const timeDiff = Math.abs(new Date(entry.timestamp).getTime() - new Date(timestamp).getTime());
+      return entry.figmaWebComponentVersion === figmaComponentVersion &&
+             entry.author === authorName &&
+             entry.jiraTaskURL === jiraTaskNumber &&
+             timeDiff < 5000; // 5 секунд
+    });
+
+    // Добавляем новую запись в начало истории только если это не дубликат
+    if (!isDuplicate) {
+      changeLog.unshift(newEntry);
+    }
 
     // Сохраняем данные
     component.setSharedPluginData(PLUGIN_ID, 'webComponent', webComponent);
@@ -696,8 +708,21 @@ async function updateVersionOnDocumentationPage(webComponentName: string, versio
         }
       }
 
-      // Добавляем новую запись в начало истории
-      changeLog.unshift(newEntry);
+      // Проверяем, не существует ли уже такая же запись (предотвращаем дубликаты)
+      const isDuplicate = changeLog.some(entry => {
+        // Считаем дубликатом если версия, автор, jira и время совпадают (с точностью до 5 секунд)
+        const timeDiff = Math.abs(new Date(entry.timestamp).getTime() - new Date(timestamp).getTime());
+        return entry.figmaWebComponentVersion === version &&
+               entry.author === authorName &&
+               entry.jiraTaskURL === jiraTaskURL &&
+               timeDiff < 5000; // 5 секунд
+      });
+
+      // Добавляем новую запись в начало истории только если это не дубликат
+      if (!isDuplicate) {
+        changeLog.unshift(newEntry);
+      }
+
       const changeLogStr = JSON.stringify(changeLog);
 
       for (const child of componentsLayer.children) {
