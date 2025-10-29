@@ -869,6 +869,9 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
           normalizedJiraTaskNumber
         );
 
+        // Обновляем версию на странице документации
+        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, normalizedJiraTaskNumber);
+
         figma.notify(`Версия ${msg.version} установлена для инстанса "${component.name}"`);
 
         // Отправляем сигнал успеха в UI
