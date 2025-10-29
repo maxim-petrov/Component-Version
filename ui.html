@@ -771,25 +771,26 @@
 
       // Паттерн для 4-5 цифр
       const digitsPattern = /^\d{4,5}$/;
-      // Паттерн для короткого URL: UDS-XXXX или UDS-XXXXX
-      const shortPattern = /^UDS-(\d{4,5})$/;
+      // Паттерн для короткого URL: UDS-XXXX или UDS-XXXXX (case insensitive)
+      const shortPattern = /^UDS-(\d{4,5})$/i;
       // Паттерн для полного URL
-      const fullPattern = /^https:\/\/jira\.sberned\.ru\/browse\/UDS-(\d{4,5})$/;
+      const fullPattern = /^https:\/\/jira\.sberned\.ru\/browse\/UDS-(\d{4,5})$/i;
 
       // Проверяем полный URL
-      if (fullPattern.test(trimmed)) {
-        return trimmed;
+      const fullMatch = trimmed.match(fullPattern);
+      if (fullMatch) {
+        return `UDS-${fullMatch[1]}`; // Возвращаем короткий формат
       }
 
       // Проверяем короткий URL
       const shortMatch = trimmed.match(shortPattern);
       if (shortMatch) {
-        return `https://jira.sberned.ru/browse/UDS-${shortMatch[1]}`;
+        return `UDS-${shortMatch[1]}`; // Нормализуем к UDS- в верхнем регистре
       }
 
       // Проверяем только цифры
       if (digitsPattern.test(trimmed)) {
-        return `https://jira.sberned.ru/browse/UDS-${trimmed}`;
+        return `UDS-${trimmed}`;
       }
 
       // Не подходит ни под один формат
@@ -1198,11 +1199,22 @@
           metaDiv.textContent = `${formattedDate} • ${authorText}`;
           item.appendChild(metaDiv);
 
-          if (entry.jiraTaskURL) {
+          // Показываем Jira задачу (поддержка старых форматов jiraTaskURL/jiraTaskKey и нового jiraKey)
+          const jiraKey = entry.jiraKey || entry.jiraTaskKey || entry.jiraTaskURL;
+          if (jiraKey) {
             const jiraDiv = document.createElement('div');
             jiraDiv.className = 'history-meta';
             jiraDiv.style.marginTop = '4px';
-            jiraDiv.innerHTML = `<a href="${entry.jiraTaskURL}" target="_blank" style="color: #0066cc; text-decoration: none;">📋 ${entry.jiraTaskURL.replace('https://jira.sberned.ru/browse/', '')}</a>`;
+
+            // Если это полный URL, извлекаем ключ
+            let displayKey = jiraKey;
+            if (jiraKey.startsWith('https://')) {
+              displayKey = jiraKey.replace('https://jira.sberned.ru/browse/', '');
+            }
+
+            // Создаем ссылку
+            const jiraURL = jiraKey.startsWith('https://') ? jiraKey : `https://jira.sberned.ru/browse/${jiraKey}`;
+            jiraDiv.innerHTML = `<a href="${jiraURL}" target="_blank" style="color: #0066cc; text-decoration: none;">📋 ${displayKey}</a>`;
             item.appendChild(jiraDiv);
           }
 
