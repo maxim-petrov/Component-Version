@@ -747,6 +747,11 @@ async function updateVersionOnDocumentationPage(webComponentName: string, versio
           instance.setSharedPluginData(PLUGIN_ID, 'lastModified', timestamp);
           instance.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
 
+          // Сохраняем jiraKey, если передан
+          if (jiraTaskURL) {
+            instance.setSharedPluginData(PLUGIN_ID, 'jiraKey', jiraTaskURL);
+          }
+
           console.log(`Updated sharedPluginData for instance "${instance.name}"`);
         }
       }
