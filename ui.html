@@ -1102,7 +1102,7 @@
                      data-timestamp="${entry.timestamp}"
                      ${entry.isImplemented ? 'checked' : ''}
                      style="margin-right: 6px;" />
-              <span style="color: ${entry.isImplemented ? '#2e7d32' : '#666'};">Реализовано в коде</span>
+              <span style="color: #333;">Реализовано в коде</span>
             </label>
           `;
           item.appendChild(implementedDiv);
@@ -1128,12 +1128,6 @@
           const version = target.getAttribute('data-version');
           const timestamp = target.getAttribute('data-timestamp');
           const isImplemented = target.checked;
-
-          // Обновляем цвет текста
-          const label = target.parentElement.querySelector('span');
-          if (label) {
-            label.style.color = isImplemented ? '#2e7d32' : '#666';
-          }
 
           // Отправляем сообщение в backend для обновления
           parent.postMessage({
