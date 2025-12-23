@@ -304,24 +304,6 @@
       border-color: #0066cc;
     }
 
-    #jira-task-number {
-      font-size: 12px;
-    }
-
-    #jira-task-number.invalid {
-      border-color: #f44336;
-    }
-
-    .jira-validation-message {
-      font-size: 11px;
-      margin-top: 4px;
-      display: none;
-    }
-
-    .jira-validation-message.error {
-      color: #c62828;
-      display: block;
-    }
 
     .modal {
       position: fixed;
@@ -550,14 +532,15 @@
   </div>
 
   <div class="form-group">
-    <label for="jira-task-number">Номер дизайн-задачи в Jira: <span style="color: #c62828;">*</span></label>
-    <input type="text" id="jira-task-number" placeholder="UDS-6046, 6046 или полный URL" />
-    <div id="jira-validation-message" class="jira-validation-message"></div>
+    <label for="description">Что изменилось:</label>
+    <textarea id="description" placeholder="Опиши изменения в этой версии"></textarea>
   </div>
 
   <div class="form-group">
-    <label for="description">Что изменилось:</label>
-    <textarea id="description" placeholder="Опиши изменения в этой версии"></textarea>
+    <label style="display: flex; align-items: center; cursor: pointer; user-select: none;">
+      <input type="checkbox" id="is-implemented" style="margin-right: 8px;" />
+      Реализовано в коде
+    </label>
   </div>
 
   <div class="button-group">
@@ -593,7 +576,7 @@
     let hasUnsavedChanges = false;
     let initialVersion = null;
     let initialDescription = '';
-    let initialJiraTaskNumber = '';
+    let initialIsImplemented = false;
 
     // Обработка сообщений от основного кода плагина
     window.onmessage = (event) => {
@@ -612,7 +595,7 @@
         // Reset unsaved changes tracking
         hasUnsavedChanges = false;
         initialDescription = ''; // Always empty since we clear the description field
-        initialJiraTaskNumber = ''; // Always empty since we clear the jira field
+        initialIsImplemented = false; // Always unchecked by default
 
         document.getElementById('component-name').textContent = componentName;
         document.getElementById('component-info').style.display = 'block';
@@ -646,9 +629,10 @@
           document.getElementById('web-component').style.fontStyle = 'italic';
         }
 
-        // Don't show the saved description or jira task number - always keep them blank
+        // Don't show the saved description - always keep it blank
+        // Reset checkbox to unchecked
         document.getElementById('description').value = '';
-        document.getElementById('jira-task-number').value = '';
+        document.getElementById('is-implemented').checked = false;
 
         // Show/hide Clear action based on user permission
         if (msg.canClear) {
@@ -706,14 +690,11 @@
         document.getElementById('figma-version').textContent = savedVersion;
         document.getElementById('figma-version-info').style.display = 'block';
 
-        // Clear the description and jira task number fields
+        // Clear the description and checkbox
         document.getElementById('description').value = '';
-        document.getElementById('jira-task-number').value = '';
+        document.getElementById('is-implemented').checked = false;
         initialDescription = '';
-        initialJiraTaskNumber = '';
-
-        // Clear any validation errors
-        clearJiraValidationError();
+        initialIsImplemented = false;
 
         // Reset unsaved changes flag
         hasUnsavedChanges = false;
@@ -761,41 +742,6 @@
       return 0;
     }
 
-    // Валидация Jira задачи
-    function validateJiraTaskNumber(input) {
-      if (!input || !input.trim()) {
-        return null;
-      }
-
-      const trimmed = input.trim();
-
-      // Паттерн для 4-5 цифр
-      const digitsPattern = /^\d{4,5}$/;
-      // Паттерн для короткого URL: UDS-XXXX или UDS-XXXXX (case insensitive)
-      const shortPattern = /^UDS-(\d{4,5})$/i;
-      // Паттерн для полного URL
-      const fullPattern = /^https:\/\/jira\.sberned\.ru\/browse\/UDS-(\d{4,5})$/i;
-
-      // Проверяем полный URL
-      const fullMatch = trimmed.match(fullPattern);
-      if (fullMatch) {
-        return `UDS-${fullMatch[1]}`; // Возвращаем короткий формат
-      }
-
-      // Проверяем короткий URL
-      const shortMatch = trimmed.match(shortPattern);
-      if (shortMatch) {
-        return `UDS-${shortMatch[1]}`; // Нормализуем к UDS- в верхнем регистре
-      }
-
-      // Проверяем только цифры
-      if (digitsPattern.test(trimmed)) {
-        return `UDS-${trimmed}`;
-      }
-
-      // Не подходит ни под один формат
-      return null;
-    }
 
     // Валидация версии
     function validateVersion() {
@@ -803,9 +749,6 @@
       const saveButton = document.getElementById('save');
       const warningDiv = document.getElementById('version-warning');
       const saveTooltip = document.getElementById('save-tooltip');
-
-      // Проверяем Jira поле
-      const jiraInput = document.getElementById('jira-task-number').value;
 
       // Проверяем изменилась ли версия
       let versionChanged = true;
@@ -815,20 +758,8 @@
       }
 
       // Определяем причину блокировки и текст tooltip
-      if (!jiraInput.trim() && !versionChanged) {
-        // Не введен номер задачи И версия не изменена
-        saveButton.disabled = true;
-        saveTooltip.textContent = 'Версия должна быть изменена';
-        warningDiv.classList.remove('show');
-        return;
-      } else if (!jiraInput.trim()) {
-        // Только номер задачи не введен
-        saveButton.disabled = true;
-        saveTooltip.textContent = 'Введите номер задачи';
-        warningDiv.classList.remove('show');
-        return;
-      } else if (!versionChanged) {
-        // Только версия не изменена
+      if (!versionChanged) {
+        // Версия не изменена
         saveButton.disabled = true;
         saveTooltip.textContent = 'Версия должна быть изменена';
         warningDiv.classList.remove('show');
@@ -1013,67 +944,28 @@
     function checkForChanges() {
       const currentNewVersion = getCurrentVersion();
       const currentDescription = document.getElementById('description').value;
-      const currentJiraTaskNumber = document.getElementById('jira-task-number').value;
+      const currentIsImplemented = document.getElementById('is-implemented').checked;
 
       const versionChanged = initialVersion !== currentNewVersion;
       const descriptionChanged = initialDescription !== currentDescription;
-      const jiraChanged = initialJiraTaskNumber !== currentJiraTaskNumber;
+      const isImplementedChanged = initialIsImplemented !== currentIsImplemented;
 
-      hasUnsavedChanges = versionChanged || descriptionChanged || jiraChanged;
+      hasUnsavedChanges = versionChanged || descriptionChanged || isImplementedChanged;
     }
 
     // Add event listeners to track changes
     document.getElementById('description').addEventListener('input', checkForChanges);
-    document.getElementById('jira-task-number').addEventListener('input', () => {
-      checkForChanges();
-      // Убираем ошибку валидации при вводе
-      clearJiraValidationError();
-      validateVersion();
-    });
+    document.getElementById('is-implemented').addEventListener('change', checkForChanges);
     versionFields.forEach(fieldId => {
       document.getElementById(fieldId).addEventListener('input', checkForChanges);
     });
 
-    // Убрать ошибку валидации Jira поля
-    function clearJiraValidationError() {
-      const jiraField = document.getElementById('jira-task-number');
-      const jiraMessage = document.getElementById('jira-validation-message');
-
-      jiraField.classList.remove('invalid');
-      jiraMessage.className = 'jira-validation-message';
-      jiraMessage.textContent = '';
-    }
-
-    // Показать ошибку валидации Jira поля
-    function showJiraValidationError(message) {
-      const jiraField = document.getElementById('jira-task-number');
-      const jiraMessage = document.getElementById('jira-validation-message');
-
-      jiraField.classList.add('invalid');
-      jiraMessage.className = 'jira-validation-message error';
-      jiraMessage.textContent = message;
-    }
 
     // Сохранить версию
     document.getElementById('save').onclick = () => {
       const version = getCurrentVersion();
       const description = document.getElementById('description').value.trim();
-      const jiraTaskNumber = document.getElementById('jira-task-number').value.trim();
-
-      // Валидация Jira поля перед отправкой
-      if (!jiraTaskNumber) {
-        showJiraValidationError('✗ Номер задачи обязателен для заполнения');
-        return;
-      }
-
-      const normalizedJira = validateJiraTaskNumber(jiraTaskNumber);
-      if (!normalizedJira) {
-        showJiraValidationError('✗ Неверный формат. Используйте: UDS-6046, 6046 или полный URL');
-        return;
-      }
-
-      // Убираем ошибку если была
-      clearJiraValidationError();
+      const isImplemented = document.getElementById('is-implemented').checked;
 
       parent.postMessage({
         pluginMessage: {
@@ -1081,7 +973,7 @@
           version: version,
           webComponent: webComponent,
           description: description || undefined,
-          jiraTaskNumber: jiraTaskNumber
+          isImplemented: isImplemented
         }
       }, '*');
     };
@@ -1199,24 +1091,21 @@
           metaDiv.textContent = `${formattedDate} • ${authorText}`;
           item.appendChild(metaDiv);
 
-          // Показываем Jira задачу (поддержка старых форматов jiraTaskURL/jiraTaskKey и нового jiraKey)
-          const jiraKey = entry.jiraKey || entry.jiraTaskKey || entry.jiraTaskURL;
-          if (jiraKey) {
-            const jiraDiv = document.createElement('div');
-            jiraDiv.className = 'history-meta';
-            jiraDiv.style.marginTop = '4px';
-
-            // Если это полный URL, извлекаем ключ
-            let displayKey = jiraKey;
-            if (jiraKey.startsWith('https://')) {
-              displayKey = jiraKey.replace('https://jira.sberned.ru/browse/', '');
-            }
-
-            // Создаем ссылку
-            const jiraURL = jiraKey.startsWith('https://') ? jiraKey : `https://jira.sberned.ru/browse/${jiraKey}`;
-            jiraDiv.innerHTML = `<a href="${jiraURL}" target="_blank" style="color: #0066cc; text-decoration: none;">📋 ${displayKey}</a>`;
-            item.appendChild(jiraDiv);
-          }
+          // Добавляем чекбокс для редактирования статуса реализации
+          const implementedDiv = document.createElement('div');
+          implementedDiv.style.marginTop = '8px';
+          implementedDiv.innerHTML = `
+            <label style="display: flex; align-items: center; cursor: pointer; user-select: none; font-size: 12px;">
+              <input type="checkbox"
+                     class="history-implemented-checkbox"
+                     data-version="${entry.figmaWebComponentVersion}"
+                     data-timestamp="${entry.timestamp}"
+                     ${entry.isImplemented ? 'checked' : ''}
+                     style="margin-right: 6px;" />
+              <span style="color: ${entry.isImplemented ? '#2e7d32' : '#666'};">Реализовано в коде</span>
+            </label>
+          `;
+          item.appendChild(implementedDiv);
 
           if (entry.description) {
             const descDiv = document.createElement('div');
@@ -1230,6 +1119,33 @@
       }
 
       modal.classList.add('show');
+
+      // Добавляем обработчики для чекбоксов
+      const checkboxes = document.querySelectorAll('.history-implemented-checkbox');
+      checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+          const target = e.target;
+          const version = target.getAttribute('data-version');
+          const timestamp = target.getAttribute('data-timestamp');
+          const isImplemented = target.checked;
+
+          // Обновляем цвет текста
+          const label = target.parentElement.querySelector('span');
+          if (label) {
+            label.style.color = isImplemented ? '#2e7d32' : '#666';
+          }
+
+          // Отправляем сообщение в backend для обновления
+          parent.postMessage({
+            pluginMessage: {
+              type: 'update-implemented-status',
+              version: version,
+              timestamp: timestamp,
+              isImplemented: isImplemented
+            }
+          }, '*');
+        });
+      });
     }
 
     // Close modal

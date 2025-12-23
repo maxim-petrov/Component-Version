@@ -385,44 +385,6 @@ function isValidSemver(version: string): boolean {
   return semverRegex.test(version);
 }
 
-// Функция валидации и нормализации номера задачи Jira
-// Принимает полный URL, короткий URL или только цифры
-// Возвращает короткий формат UDS-XXXX или null если формат неверен
-function validateAndNormalizeJiraTaskNumber(input: string): string | null {
-  if (!input || !input.trim()) {
-    return null;
-  }
-
-  const trimmed = input.trim();
-
-  // Паттерн для 4-5 цифр
-  const digitsPattern = /^\d{4,5}$/;
-  // Паттерн для короткого URL: UDS-XXXX или UDS-XXXXX (case insensitive)
-  const shortPattern = /^UDS-(\d{4,5})$/i;
-  // Паттерн для полного URL
-  const fullPattern = /^https:\/\/jira\.sberned\.ru\/browse\/UDS-(\d{4,5})$/i;
-
-  // Проверяем полный URL
-  const fullMatch = trimmed.match(fullPattern);
-  if (fullMatch) {
-    return `UDS-${fullMatch[1]}`; // Возвращаем короткий формат
-  }
-
-  // Проверяем короткий URL
-  const shortMatch = trimmed.match(shortPattern);
-  if (shortMatch) {
-    return `UDS-${shortMatch[1]}`; // Нормализуем к UDS- в верхнем регистре
-  }
-
-  // Проверяем только цифры
-  const digitsMatch = trimmed.match(digitsPattern);
-  if (digitsMatch) {
-    return `UDS-${trimmed}`;
-  }
-
-  // Не подходит ни под один формат
-  return null;
-}
 
 // Интерфейс для записи в истории изменений
 interface ChangeLogEntry {
@@ -430,7 +392,7 @@ interface ChangeLogEntry {
   timestamp: string;
   author: string;
   description?: string;
-  jiraKey?: string;
+  isImplemented?: boolean;
 }
 
 // Получить данные компонента из shared plugin data
@@ -443,7 +405,6 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
   author: string | null;
   figmaWebComponentURL: string | null;
   figmaMobileComponentURL: string | null;
-  jiraTaskNumber: string | null;
 } {
   const webComponent = component.getSharedPluginData(PLUGIN_ID, 'webComponent') || null;
   const figmaComponentVersion = component.getSharedPluginData(PLUGIN_ID, 'figmaWebComponentVersion') || null;
@@ -452,7 +413,6 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
   const author = component.getSharedPluginData(PLUGIN_ID, 'author') || null;
   const figmaWebComponentURL = component.getSharedPluginData(PLUGIN_ID, 'figmaWebComponentURL') || null;
   const figmaMobileComponentURL = component.getSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL') || null;
-  const jiraTaskNumber = component.getSharedPluginData(PLUGIN_ID, 'jiraKey') || null;
 
   const changeLogStr = component.getSharedPluginData(PLUGIN_ID, 'changeLog') || '[]';
   let changeLog: ChangeLogEntry[] = [];
@@ -462,7 +422,7 @@ function getComponentData(component: ComponentSetNode | ComponentNode | Instance
     changeLog = [];
   }
 
-  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription, author, figmaWebComponentURL, figmaMobileComponentURL, jiraTaskNumber };
+  return { webComponent, figmaComponentVersion, lastModified, changeLog, currentDescription, author, figmaWebComponentURL, figmaMobileComponentURL };
 }
 
 // Сохранить данные компонента в shared plugin data
@@ -473,7 +433,7 @@ function setComponentData(
   description?: string,
   figmaWebComponentURL?: string,
   figmaMobileComponentURL?: string,
-  jiraTaskNumber?: string
+  isImplemented?: boolean
 ): void {
   try {
     // Удаляем старое поле 'version' если оно есть
@@ -517,17 +477,16 @@ function setComponentData(
       newEntry.description = description;
     }
 
-    if (jiraTaskNumber) {
-      newEntry.jiraKey = jiraTaskNumber;
+    if (isImplemented !== undefined) {
+      newEntry.isImplemented = isImplemented;
     }
 
     // Проверяем, не существует ли уже такая же запись (предотвращаем дубликаты)
     const isDuplicate = changeLog.some(entry => {
-      // Считаем дубликатом если версия, автор, jira и время совпадают (с точностью до 5 секунд)
+      // Считаем дубликатом если версия, автор и время совпадают (с точностью до 5 секунд)
       const timeDiff = Math.abs(new Date(entry.timestamp).getTime() - new Date(timestamp).getTime());
       return entry.figmaWebComponentVersion === figmaComponentVersion &&
              entry.author === authorName &&
-             entry.jiraKey === jiraTaskNumber &&
              timeDiff < 5000; // 5 секунд
     });
 
@@ -552,21 +511,6 @@ function setComponentData(
     }
     if (figmaMobileComponentURL) {
       component.setSharedPluginData(PLUGIN_ID, 'figmaMobileComponentURL', figmaMobileComponentURL);
-    }
-
-    // Удаляем старые поля jiraTaskURL и jiraTaskKey если они есть
-    const oldJiraTaskURL = component.getSharedPluginData(PLUGIN_ID, 'jiraTaskURL');
-    if (oldJiraTaskURL) {
-      component.setSharedPluginData(PLUGIN_ID, 'jiraTaskURL', '');
-    }
-    const oldJiraTaskKey = component.getSharedPluginData(PLUGIN_ID, 'jiraTaskKey');
-    if (oldJiraTaskKey) {
-      component.setSharedPluginData(PLUGIN_ID, 'jiraTaskKey', '');
-    }
-
-    // Сохраняем номер задачи Jira, если передан
-    if (jiraTaskNumber) {
-      component.setSharedPluginData(PLUGIN_ID, 'jiraKey', jiraTaskNumber);
     }
   } catch (error) {
     console.error('Error in setComponentData:', error);
@@ -597,7 +541,7 @@ function updateComponentDescription(component: ComponentSetNode | ComponentNode 
 }
 
 // Обновить версию в слое "Heading/Version" на странице 56471:6604
-async function updateVersionOnDocumentationPage(webComponentName: string, version: string, description?: string, jiraTaskURL?: string): Promise<void> {
+async function updateVersionOnDocumentationPage(webComponentName: string, version: string, description?: string, isImplemented?: boolean): Promise<void> {
   try {
     // Ищем страницу с nodeId 56471:6604
     const targetPage = figma.root.children.find(page => page.id === '56471:6604');
@@ -700,8 +644,8 @@ async function updateVersionOnDocumentationPage(webComponentName: string, versio
         newEntry.description = description;
       }
 
-      if (jiraTaskURL) {
-        newEntry.jiraKey = jiraTaskURL;
+      if (isImplemented !== undefined) {
+        newEntry.isImplemented = isImplemented;
       }
 
       // Получаем существующий changeLog (если есть) или создаём новый
@@ -720,11 +664,10 @@ async function updateVersionOnDocumentationPage(webComponentName: string, versio
 
       // Проверяем, не существует ли уже такая же запись (предотвращаем дубликаты)
       const isDuplicate = changeLog.some(entry => {
-        // Считаем дубликатом если версия, автор, jira и время совпадают (с точностью до 5 секунд)
+        // Считаем дубликатом если версия, автор и время совпадают (с точностью до 5 секунд)
         const timeDiff = Math.abs(new Date(entry.timestamp).getTime() - new Date(timestamp).getTime());
         return entry.figmaWebComponentVersion === version &&
                entry.author === authorName &&
-               entry.jiraKey === jiraTaskURL &&
                timeDiff < 5000; // 5 секунд
       });
 
@@ -746,11 +689,6 @@ async function updateVersionOnDocumentationPage(webComponentName: string, versio
           instance.setSharedPluginData(PLUGIN_ID, 'author', authorName);
           instance.setSharedPluginData(PLUGIN_ID, 'lastModified', timestamp);
           instance.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
-
-          // Сохраняем jiraKey, если передан
-          if (jiraTaskURL) {
-            instance.setSharedPluginData(PLUGIN_ID, 'jiraKey', jiraTaskURL);
-          }
 
           console.log(`Updated sharedPluginData for instance "${instance.name}"`);
         }
@@ -811,7 +749,6 @@ async function sendComponentDataToUI() {
       webComponent: componentData.webComponent || mapping?.webComponent || null,
       figmaComponentVersion: componentData.figmaComponentVersion || mapping?.figmaWebComponentVersion || null,
       currentDescription: componentData.currentDescription || '',
-      jiraTaskNumber: componentData.jiraTaskNumber || '',
       hasChangeLog: componentData.changeLog.length > 0,
       canClear: canClear
     });
@@ -835,7 +772,7 @@ figma.on('selectionchange', () => {
 });
 
 // Обработка сообщений от UI
-figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?: string, description?: string, jiraTaskNumber?: string}) => {
+figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?: string, description?: string, isImplemented?: boolean, timestamp?: string}) => {
   if (msg.type === 'confirm-selection-change') {
     // UI подтвердил переключение - отправляем новые данные
     await sendComponentDataToUI();
@@ -850,24 +787,6 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
       figma.ui.postMessage({
         type: 'error',
         message: 'Неверный формат версии. Используйте semver (например: 1.0.0)'
-      });
-      return;
-    }
-
-    // Валидация и нормализация номера задачи Jira (обязательное поле)
-    if (!msg.jiraTaskNumber || !msg.jiraTaskNumber.trim()) {
-      figma.ui.postMessage({
-        type: 'error',
-        message: 'Номер дизайн-задачи в Jira обязателен для заполнения'
-      });
-      return;
-    }
-
-    const normalizedJiraTaskNumber = validateAndNormalizeJiraTaskNumber(msg.jiraTaskNumber);
-    if (!normalizedJiraTaskNumber) {
-      figma.ui.postMessage({
-        type: 'error',
-        message: 'Неверный формат номера задачи Jira. Используйте: UDS-6046, 6046 или полный URL'
       });
       return;
     }
@@ -906,11 +825,11 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
           msg.description,
           mapping?.figmaWebComponentURL,
           mapping?.figmaMobileComponentURL,
-          normalizedJiraTaskNumber
+          msg.isImplemented
         );
 
         // Обновляем версию на странице документации
-        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, normalizedJiraTaskNumber);
+        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, msg.isImplemented);
 
         figma.notify(`Версия ${msg.version} установлена для инстанса "${component.name}"`);
 
@@ -938,7 +857,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
             msg.description,
             mapping?.figmaWebComponentURL,
             mapping?.figmaMobileComponentURL,
-            normalizedJiraTaskNumber
+            msg.isImplemented
           );
 
           // Обновляем описание
@@ -946,7 +865,7 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         }
 
         // Обновляем версию на странице документации
-        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, normalizedJiraTaskNumber);
+        await updateVersionOnDocumentationPage(webComponent, msg.version, msg.description, msg.isImplemented);
 
         // Показываем уведомление с количеством обновлённых компонентов
         if (relatedComponents.length > 1) {
@@ -1030,6 +949,35 @@ figma.ui.onmessage = async (msg: {type: string, version?: string, webComponent?:
         type: 'error',
         message: 'Ошибка при очистке данных версии'
       });
+    }
+  }
+
+  if (msg.type === 'update-implemented-status') {
+    const component = checkSelection();
+    if (!component) return;
+
+    try {
+      const componentData = getComponentData(component);
+      const changeLog = componentData.changeLog;
+
+      // Находим запись по версии и timestamp
+      const entryIndex = changeLog.findIndex(entry =>
+        entry.figmaWebComponentVersion === msg.version &&
+        entry.timestamp === msg.timestamp
+      );
+
+      if (entryIndex !== -1) {
+        // Обновляем значение isImplemented
+        changeLog[entryIndex].isImplemented = msg.isImplemented;
+
+        // Сохраняем обновлённый changeLog
+        const changeLogStr = JSON.stringify(changeLog);
+        component.setSharedPluginData(PLUGIN_ID, 'changeLog', changeLogStr);
+
+        console.log(`Updated isImplemented for version ${msg.version} to ${msg.isImplemented}`);
+      }
+    } catch (error) {
+      console.error('Error updating implemented status:', error);
     }
   }
 
